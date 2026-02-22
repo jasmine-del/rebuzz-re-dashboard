@@ -40,7 +40,7 @@ export function SalesPerformanceSection() {
                                 <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
                                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                                 <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                    formatter={(v: number) => [`$${v.toLocaleString()}`, undefined]}
+                                    formatter={(v: any) => [`$${v.toLocaleString()}`, undefined]}
                                 />
                                 <Legend />
                                 <Bar dataKey="revenue" name="Revenue" fill="#3b82f6" radius={[5, 5, 0, 0]} />
@@ -78,7 +78,7 @@ export function SalesPerformanceSection() {
                                         <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `$${(v / 1000).toFixed(1)}k`} />
                                         <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                                         <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                            formatter={(v: number) => [`$${v.toLocaleString()}`, "Sales"]} />
+                                            formatter={(v: any) => [`$${v.toLocaleString()}`, "Sales"]} />
                                         <Area type="monotone" dataKey="sales" stroke="#3b82f6" strokeWidth={2.5} fill="url(#gDaily)" dot={{ r: 3, fill: "#3b82f6" }} />
                                     </AreaChart>
                                 </ResponsiveContainer>
@@ -92,7 +92,7 @@ export function SalesPerformanceSection() {
                                         <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
                                         <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                                         <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                            formatter={(v: number) => [`$${v.toLocaleString()}`, "Weekly Sales"]} />
+                                            formatter={(v: any) => [`$${v.toLocaleString()}`, "Weekly Sales"]} />
                                         <Bar dataKey="sales" fill="#8b5cf6" radius={[6, 6, 0, 0]} />
                                     </BarChart>
                                 </ResponsiveContainer>
@@ -106,7 +106,7 @@ export function SalesPerformanceSection() {
                                         <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
                                         <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                                         <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                            formatter={(v: number) => [`$${v.toLocaleString()}`, "Monthly Sales"]} />
+                                            formatter={(v: any) => [`$${v.toLocaleString()}`, "Monthly Sales"]} />
                                         <Line type="monotone" dataKey="sales" stroke="#ec4899" strokeWidth={2.5} dot={{ r: 4, fill: "#ec4899" }} />
                                     </LineChart>
                                 </ResponsiveContainer>
@@ -131,7 +131,7 @@ export function SalesPerformanceSection() {
                                     <YAxis stroke="#94a3b8" fontSize={10} tickLine={false} axisLine={false} tickFormatter={(v) => `$${v}`} />
                                     <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                                     <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                        formatter={(v: number, name: string) => [
+                                        formatter={(v: any, name: any) => [
                                             name === "avgSales" ? `$${v}` : `${v} orders`,
                                             name === "avgSales" ? "Avg Sales" : "Orders"
                                         ]}
@@ -157,7 +157,7 @@ export function SalesPerformanceSection() {
                                     <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
                                     <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                                     <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                        formatter={(v: number, name: string) => [
+                                        formatter={(v: any, name: any) => [
                                             name === "sales" ? `$${v.toLocaleString()}` : v,
                                             name === "sales" ? "Sales" : "Orders"
                                         ]}
@@ -265,7 +265,7 @@ export function SalesPerformanceSection() {
                                 <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
                                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                                 <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                    formatter={(v: number) => [`$${v.toLocaleString()}`, "Sales"]} />
+                                    formatter={(v: any) => [`$${v.toLocaleString()}`, "Sales"]} />
                                 <Area type="monotone" dataKey="sales" stroke="#3b82f6" strokeWidth={2.5} fill="url(#gCampaign)" dot={{ r: 4, fill: "#3b82f6" }} />
                             </AreaChart>
                         </ResponsiveContainer>
@@ -288,8 +288,8 @@ export function SalesPerformanceSection() {
                 <CardContent className="space-y-3">
                     {salesData.recommendations.map((rec, i) => (
                         <div key={i} className={`flex items-start gap-3 p-4 rounded-xl border ${rec.type === "warning" ? "bg-amber-50/60 border-amber-100" :
-                                rec.type === "success" ? "bg-emerald-50/60 border-emerald-100" :
-                                    "bg-blue-50/60 border-blue-100"
+                            rec.type === "success" ? "bg-emerald-50/60 border-emerald-100" :
+                                "bg-blue-50/60 border-blue-100"
                             }`}>
                             {rec.type === "warning"
                                 ? <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
