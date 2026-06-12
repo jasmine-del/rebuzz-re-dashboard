@@ -12,16 +12,18 @@ import {
   BadgePercent,
   Settings,
   ChevronRight,
-  ClipboardList
+  ClipboardList,
+  Landmark
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const navigation = [
   { name: "Overview", href: "/", icon: LayoutDashboard },
-  { name: "Sales & Revenue", href: "/sales", icon: ShoppingCart },
-  { name: "Customers", href: "/customers", icon: Users },
-  { name: "Inventory", href: "/inventory", icon: Package },
   { name: "Profit & Cost", href: "/profit", icon: BarChart3 },
+  { name: "Tax", href: "/tax", icon: Landmark },
+  { name: "Sales & Revenue", href: "/sales", icon: ShoppingCart },
+  { name: "Inventory", href: "/inventory", icon: Package },
+  { name: "Customers", href: "/customers", icon: Users },
   { name: "Staff", href: "/staff", icon: Users2 },
   { name: "Order History", href: "/orders", icon: ClipboardList },
   { name: "Offers", href: "/offers/create", icon: BadgePercent },

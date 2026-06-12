@@ -1,5 +1,6 @@
 "use client"
 
+import { useState, useMemo } from "react"
 import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid,
     Tooltip, ResponsiveContainer, LineChart, Line,
@@ -9,7 +10,7 @@ import {
     TrendingUp, ArrowUpRight, DollarSign,
     ShoppingBag, Package, CreditCard,
     Trophy, Clock, AlertTriangle, CheckCircle2,
-    Info, ChevronRight, ArrowRight, Star
+    Info, ChevronRight, ArrowRight, Star, Flame, Pencil, Check
 } from "lucide-react"
 import {
     Card, CardContent, CardDescription, CardHeader, CardTitle
@@ -21,6 +22,7 @@ import {
 } from "@/components/ui/table"
 import { overviewData } from "@/lib/mock-data"
 import Link from "next/link"
+import { AiOverview } from "./ai-overview"
 
 const LOCATION_COLORS = ["#3b82f6", "#8b5cf6", "#ec4899"]
 
@@ -36,8 +38,31 @@ const insightBg = (type: string) => {
 }
 
 export function OverviewSection() {
+    const [targetSales, setTargetSales] = useState(13000)
+    const [isEditingTarget, setIsEditingTarget] = useState(false)
+    const [targetInput, setTargetInput] = useState("13000")
+
+    const streakData = useMemo(() => {
+        let streakCount = 0;
+        let revenueDuringStreak = 0;
+        const salesTrend = overviewData.salesTrend;
+
+        // Iterate backwards from the most recent day
+        for (let i = salesTrend.length - 1; i >= 0; i--) {
+            if (salesTrend[i].sales >= targetSales) {
+                streakCount++;
+                revenueDuringStreak += salesTrend[i].sales;
+            } else {
+                break; // Streak broken
+            }
+        }
+        return { streakCount, revenueDuringStreak };
+    }, [targetSales])
+
     return (
         <div className="space-y-8">
+            <AiOverview />
+            
             {/* ── KPI cards ── */}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 {[
@@ -66,7 +91,7 @@ export function OverviewSection() {
             </div>
 
             {/* ── Quick insights row ── */}
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <Card className="bg-gradient-to-br from-blue-600 to-indigo-700 border-none text-white shadow-lg shadow-blue-200">
                     <CardHeader className="pb-2">
                         <CardTitle className="text-xs font-medium text-blue-200 uppercase tracking-widest">Top Selling Product</CardTitle>
@@ -101,6 +126,70 @@ export function OverviewSection() {
                             <p className="text-xs text-emerald-200 mt-1">Avg 48% above daily mean</p>
                         </div>
                         <Star className="h-8 w-8 text-yellow-300 opacity-80" />
+                    </CardContent>
+                </Card>
+                <Card className="bg-gradient-to-br from-orange-500 to-red-600 border-none text-white shadow-lg shadow-orange-200 hover:scale-[1.02] transition-transform relative overflow-hidden group">
+                    <div className="absolute -right-4 -top-4 opacity-20 transform group-hover:scale-110 transition-transform duration-500 pointer-events-none">
+                        <Flame className="h-24 w-24" />
+                    </div>
+                    <CardHeader className="pb-2 relative z-10">
+                        <CardTitle className="text-xs font-medium text-orange-200 uppercase tracking-widest flex items-center gap-1.5">
+                            Sales Streak <Flame className="h-3.5 w-3.5 text-yellow-300" />
+                        </CardTitle>
+                    </CardHeader>
+                    <CardContent className="relative z-10">
+                        <div className="flex items-center justify-between mb-2">
+                            <div className="text-2xl font-black tracking-tight">{streakData.streakCount} Days</div>
+                            {streakData.streakCount > 0 ? (
+                                <div className="flex gap-1">
+                                    {Array.from({ length: Math.min(streakData.streakCount, 7) }).map((_, i) => (
+                                        <div key={i} className="w-1.5 h-6 bg-yellow-300 rounded-full opacity-90 animate-pulse" style={{ animationDelay: `${i * 150}ms` }} />
+                                    ))}
+                                </div>
+                            ) : (
+                                <div className="text-sm font-semibold text-red-200">Streak Broken</div>
+                            )}
+                        </div>
+                        
+                        {isEditingTarget ? (
+                            <div className="flex items-center gap-2 mt-2">
+                                <span className="text-xs font-medium">$</span>
+                                <input 
+                                    type="number" 
+                                    className="bg-white/20 border border-white/30 text-white rounded px-2 py-1 text-xs w-20 outline-none focus:bg-white/30"
+                                    value={targetInput}
+                                    onChange={(e) => setTargetInput(e.target.value)}
+                                    autoFocus
+                                />
+                                <button 
+                                    onClick={() => {
+                                        setTargetSales(Number(targetInput) || 0)
+                                        setIsEditingTarget(false)
+                                    }}
+                                    className="p-1 hover:bg-white/20 rounded transition-colors"
+                                >
+                                    <Check className="w-3 h-3" />
+                                </button>
+                            </div>
+                        ) : (
+                            <div className="flex items-center gap-1 mt-1 group-hover:gap-2 transition-all">
+                                <p className="text-[11px] text-white/90 leading-relaxed font-medium">
+                                    Target: <span className="font-bold">${targetSales.toLocaleString()}</span>/day
+                                </p>
+                                <button 
+                                    onClick={() => setIsEditingTarget(true)}
+                                    className="p-1 opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white/20 rounded"
+                                >
+                                    <Pencil className="w-3 h-3" />
+                                </button>
+                            </div>
+                        )}
+                        
+                        {streakData.streakCount > 0 && (
+                            <p className="text-[10px] text-white/80 mt-1">
+                                Generated <span className="text-yellow-300 font-bold">${streakData.revenueDuringStreak.toLocaleString()}</span> over the last {streakData.streakCount} days!
+                            </p>
+                        )}
                     </CardContent>
                 </Card>
             </div>

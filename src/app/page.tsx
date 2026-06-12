@@ -15,10 +15,13 @@ import {
 } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
+import { BenchmarkProvider } from "@/components/benchmark-provider"
+
 export default function DashboardPage() {
   return (
-    <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500">
-      {/* Header */}
+    <BenchmarkProvider>
+      <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500">
+        {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h2 className="text-3xl font-bold tracking-tight text-slate-900">Dashboard Overview</h2>
@@ -94,5 +97,6 @@ export default function DashboardPage() {
         </TabsContent>
       </Tabs>
     </div>
+    </BenchmarkProvider>
   )
 }

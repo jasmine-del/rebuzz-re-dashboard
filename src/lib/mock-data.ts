@@ -141,6 +141,67 @@ export const salesData = {
         { type: "info", message: "Adding a bundle deal for \"Espresso + Croissant\" could boost morning revenue by est. 8%." },
         { type: "success", message: "\"Cappuccino\" has the best margin ratio. Consider featuring it more prominently." },
     ],
+    forecast: {
+        tomorrow: {
+            estimated: 4850,
+            base: 4500,
+            confidence: "Likely" as "High confidence" | "Likely" | "Rough estimate",
+            factors: [
+                { type: "day_pattern", label: "Friday Spike", effect: "+15%", desc: "Fridays average 15% higher than midweek baseline due to weekend traffic start" },
+                { type: "weather", label: "Sunny ☀️", effect: "+5%", desc: "Clear skies and warm temperatures boost outdoor patio usage and cold beverage sales" },
+                { type: "event", label: "Farmers Market", effect: "+8%", desc: "Local Farmers Market on the street increases walking foot traffic" }
+            ]
+        },
+        thisWeek: {
+            estimated: 32400,
+            base: 31000,
+            confidence: "High confidence" as "High confidence" | "Likely" | "Rough estimate",
+            factors: [
+                { type: "day_pattern", label: "Weekend Spike", effect: "+22%", desc: "Saturday and Sunday breakfast rushes consistently drive peak margins" },
+                { type: "weather", label: "Mild Weather", effect: "+3%", desc: "Favorable forecast across the week ensures stable customer attendance" }
+            ]
+        }
+    },
+    targetProgress: {
+        daily: { current: 3100, target: 4500, label: "Daily Sales", period: "Today" },
+        weekly: { current: 24800, target: 28000, label: "Weekly Sales Goal", period: "This Week" },
+        monthly: { current: 124500, target: 120000, label: "Monthly Revenue Target", period: "Feb" }
+    },
+    priceImpact: [
+        {
+            item: "Classic Latte",
+            oldPrice: 4.50,
+            newPrice: 4.80,
+            date: "Feb 1",
+            volumeChange: -2,
+            revenueChange: 5,
+            weeklyRevenueDelta: "+$240/week",
+            volumeHistory: [142, 140, 138, 137, 138, 139, 140],
+            status: "Positive"
+        },
+        {
+            item: "Avocado Toast",
+            oldPrice: 7.50,
+            newPrice: 8.50,
+            date: "Jan 15",
+            volumeChange: -12,
+            revenueChange: -1,
+            weeklyRevenueDelta: "-$15/week",
+            volumeHistory: [88, 85, 80, 78, 77, 77, 78],
+            status: "Negative"
+        },
+        {
+            item: "Cold Brew",
+            oldPrice: 4.00,
+            newPrice: 4.50,
+            date: "Feb 10",
+            volumeChange: 12,
+            revenueChange: 11,
+            weeklyRevenueDelta: "+$180/week",
+            volumeHistory: [92, 95, 98, 102, 104, 105, 106],
+            status: "Positive"
+        }
+    ]
 };
 
 // ─── Customers ───────────────────────────────────────────────────────────────
@@ -210,6 +271,20 @@ export const inventoryData = {
         { item: "Pastry Mix", sales: 75 },
         { item: "Sugar", sales: 60 },
     ],
+    // Synthetic historical sales data for the what-if price slider
+    historicalSalesForPricing: Array.from({ length: 40 }).map((_, i) => {
+        const price = 4.0 + Math.random() * 2.5; // Price varies between 4.0 and 6.5
+        const elasticity = -1.2; // Elasticity of -1.2
+        const basePrice = 5.0;
+        const baseUnits = 150;
+        const projectedUnits = baseUnits * (1 + elasticity * (price - basePrice) / basePrice);
+        const noise = (Math.random() * 20 - 10);
+        return {
+            price,
+            unitsSold: Math.max(10, Math.round(projectedUnits + noise)),
+            period: `Day ${i + 1}`
+        };
+    })
 };
 
 // ─── Staff ───────────────────────────────────────────────────────────────────
@@ -396,3 +471,129 @@ export const notificationsData: NotificationItem[] = [
     { id: "n7", type: "info", title: "Campaign Active", message: "Summer Coffee Blast campaign is live. 142 customers have been notified.", time: "5 hrs ago", read: true },
     { id: "n8", type: "success", title: "New Loyalty Member", "message": "14 new loyalty sign-ups recorded today — a daily record!", time: "6 hrs ago", read: true },
 ];
+
+// ─── Phantom Revenue ──────────────────────────────────────────────────────────
+// Raw event data feeds estimateLostRevenue(); trend + period totals are pre-keyed per range.
+export const phantomRevenueData = {
+    lastKnownPrices: {
+        "Oat Milk Latte": 6.5,
+        "Matcha Latte": 6.0,
+        "Almond Croissant": 4.5,
+        "Cold Brew": 5.5,
+        "Blueberry Muffin": 3.5,
+        "Herbal Tea Blend": 4.0,
+        "Vanilla Latte": 6.0,
+        "Avocado Toast": 8.0,
+    } as Record<string, number>,
+
+    today: {
+        failedLookups: [
+            { productName: "Oat Milk Latte", timestamp: "09:15", attemptedQty: 2 },
+            { productName: "Almond Croissant", timestamp: "09:32", attemptedQty: 1 },
+            { productName: "Matcha Latte", timestamp: "10:18", attemptedQty: 1 },
+            { productName: "Oat Milk Latte", timestamp: "11:05", attemptedQty: 1 },
+            { productName: "Blueberry Muffin", timestamp: "12:22", attemptedQty: 2 },
+            { productName: "Cold Brew", timestamp: "14:10", attemptedQty: 1 },
+            { productName: "Herbal Tea Blend", timestamp: "15:30", attemptedQty: 1 },
+        ],
+        outOfStockEvents: [
+            { productName: "Oat Milk Latte", timestamp: "09:00", estimatedPrice: 6.5, estimatedQty: 4 },
+            { productName: "Almond Croissant", timestamp: "09:30", estimatedPrice: 4.5, estimatedQty: 3 },
+            { productName: "Cold Brew", timestamp: "13:00", estimatedPrice: 5.5, estimatedQty: 2 },
+            { productName: "Blueberry Muffin", timestamp: "11:45", estimatedPrice: 3.5, estimatedQty: 3 },
+        ],
+        voidedForUnavailability: [
+            { id: "V001", productName: "Matcha Latte", timestamp: "10:15", amount: 12.0, qty: 2 },
+            { id: "V002", productName: "Oat Milk Latte", timestamp: "11:00", amount: 6.5, qty: 1 },
+        ],
+        previousPeriodTotal: 198,
+        actualRevenue: 18400,
+        trendPoints: [
+            { label: "7am", value: 0 },
+            { label: "8am", value: 6.5 },
+            { label: "9am", value: 45.5 },
+            { label: "10am", value: 71.5 },
+            { label: "11am", value: 89.5 },
+            { label: "12pm", value: 100.0 },
+            { label: "1pm", value: 111.0 },
+            { label: "2pm", value: 117.0 },
+            { label: "3pm", value: 121.0 },
+            { label: "4pm", value: 121.0 },
+            { label: "5pm", value: 121.0 },
+        ],
+    },
+
+    week: {
+        failedLookups: [
+            { productName: "Oat Milk Latte", timestamp: "Mon", attemptedQty: 8 },
+            { productName: "Matcha Latte", timestamp: "Tue", attemptedQty: 6 },
+            { productName: "Almond Croissant", timestamp: "Wed", attemptedQty: 10 },
+            { productName: "Cold Brew", timestamp: "Thu", attemptedQty: 7 },
+            { productName: "Blueberry Muffin", timestamp: "Fri", attemptedQty: 9 },
+            { productName: "Herbal Tea Blend", timestamp: "Sat", attemptedQty: 5 },
+            { productName: "Oat Milk Latte", timestamp: "Sun", attemptedQty: 6 },
+            { productName: "Vanilla Latte", timestamp: "Fri", attemptedQty: 4 },
+        ],
+        outOfStockEvents: [
+            { productName: "Oat Milk Latte", timestamp: "Mon", estimatedPrice: 6.5, estimatedQty: 18 },
+            { productName: "Almond Croissant", timestamp: "Wed", estimatedPrice: 4.5, estimatedQty: 22 },
+            { productName: "Cold Brew", timestamp: "Thu", estimatedPrice: 5.5, estimatedQty: 14 },
+            { productName: "Matcha Latte", timestamp: "Sat", estimatedPrice: 6.0, estimatedQty: 12 },
+            { productName: "Blueberry Muffin", timestamp: "Fri", estimatedPrice: 3.5, estimatedQty: 20 },
+            { productName: "Avocado Toast", timestamp: "Sun", estimatedPrice: 8.0, estimatedQty: 6 },
+        ],
+        voidedForUnavailability: [
+            { id: "V010", productName: "Matcha Latte", timestamp: "Mon", amount: 24.0, qty: 4 },
+            { id: "V011", productName: "Oat Milk Latte", timestamp: "Tue", amount: 19.5, qty: 3 },
+            { id: "V012", productName: "Cold Brew", timestamp: "Sat", amount: 27.5, qty: 5 },
+        ],
+        previousPeriodTotal: 1420,
+        actualRevenue: 35800,
+        trendPoints: [
+            { label: "Mon", value: 185 },
+            { label: "Tue", value: 240 },
+            { label: "Wed", value: 310 },
+            { label: "Thu", value: 265 },
+            { label: "Fri", value: 380 },
+            { label: "Sat", value: 520 },
+            { label: "Sun", value: 340 },
+        ],
+    },
+
+    month: {
+        failedLookups: [
+            { productName: "Oat Milk Latte", timestamp: "Wk1", attemptedQty: 28 },
+            { productName: "Matcha Latte", timestamp: "Wk1", attemptedQty: 22 },
+            { productName: "Almond Croissant", timestamp: "Wk2", attemptedQty: 35 },
+            { productName: "Cold Brew", timestamp: "Wk2", attemptedQty: 18 },
+            { productName: "Blueberry Muffin", timestamp: "Wk3", attemptedQty: 30 },
+            { productName: "Herbal Tea Blend", timestamp: "Wk3", attemptedQty: 14 },
+            { productName: "Vanilla Latte", timestamp: "Wk4", attemptedQty: 20 },
+            { productName: "Avocado Toast", timestamp: "Wk4", attemptedQty: 12 },
+            { productName: "Oat Milk Latte", timestamp: "Wk4", attemptedQty: 24 },
+        ],
+        outOfStockEvents: [
+            { productName: "Oat Milk Latte", timestamp: "Wk1", estimatedPrice: 6.5, estimatedQty: 62 },
+            { productName: "Almond Croissant", timestamp: "Wk2", estimatedPrice: 4.5, estimatedQty: 78 },
+            { productName: "Matcha Latte", timestamp: "Wk1", estimatedPrice: 6.0, estimatedQty: 48 },
+            { productName: "Cold Brew", timestamp: "Wk3", estimatedPrice: 5.5, estimatedQty: 42 },
+            { productName: "Blueberry Muffin", timestamp: "Wk2", estimatedPrice: 3.5, estimatedQty: 65 },
+            { productName: "Avocado Toast", timestamp: "Wk4", estimatedPrice: 8.0, estimatedQty: 24 },
+            { productName: "Herbal Tea Blend", timestamp: "Wk3", estimatedPrice: 4.0, estimatedQty: 36 },
+        ],
+        voidedForUnavailability: [
+            { id: "V020", productName: "Matcha Latte", timestamp: "Wk1", amount: 84.0, qty: 14 },
+            { id: "V021", productName: "Oat Milk Latte", timestamp: "Wk2", amount: 78.0, qty: 12 },
+            { id: "V022", productName: "Cold Brew", timestamp: "Wk3", amount: 110.0, qty: 20 },
+            { id: "V023", productName: "Almond Croissant", timestamp: "Wk4", amount: 67.5, qty: 15 },
+        ],
+        previousPeriodTotal: 6100,
+        actualRevenue: 124500,
+        trendPoints: [
+            { label: "Wk 1", value: 1680 },
+            { label: "Wk 2", value: 1920 },
+            { label: "Wk 3", value: 1840 },
+            { label: "Wk 4", value: 1880 },
+        ],
+    },
+} as const;

@@ -13,93 +13,135 @@ import {
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import {
-    DollarSign, TrendingUp, RefreshCcw, Percent,
-    Receipt, TrendingDown, PieChart as PieIcon
+    Percent, Receipt, TrendingDown, PieChart as PieIcon
 } from "lucide-react"
 import { profitData, expensesData } from "@/lib/mock-data"
 
-export function ProfitSection() {
-    const totalGross = profitData.byCategory.reduce((a, c) => a + c.gross, 0)
-    const totalNet = profitData.byCategory.reduce((a, c) => a + c.net, 0)
-    const totalRefunds = profitData.refundReasons.reduce((a, c) => a + c.value, 0)
-    const avgMargin = Math.round(profitData.byCategory.reduce((a, c) => a + c.margin, 0) / profitData.byCategory.length)
+// Import all the new advanced widgets
+import { SmartKPIs } from "./smart-kpis"
+import { ProfitWaterfall } from "./profit-waterfall"
+import { ProfitVarianceBridge } from "./profit-variance-bridge"
+import { RevenueCostSankey } from "./revenue-cost-sankey"
+import { MenuEngineeringMatrix } from "./menu-engineering-matrix"
+import { MarginProfitTrend } from "./margin-profit-trend"
+import { PrimeCostTracker } from "./prime-cost-tracker"
+import { BreakEvenCard } from "./break-even-card"
+import { UnitEconomicsCards } from "./unit-economics-cards"
+import { DayTimeHeatmap } from "./day-time-heatmap"
+import { ExpenseBudgetGauges } from "./expense-budget-gauges"
+import { RefundBreakdownDonut } from "./refund-breakdown-donut"
+import { WhatIfScenario } from "./what-if-scenario"
 
+export function ProfitSection() {
     return (
         <div className="space-y-8">
+            {/* 1. Smart KPIs */}
+            <SmartKPIs />
 
-            {/* ── KPI row ── */}
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {[
-                    { label: "Gross Revenue", value: `$${totalGross.toLocaleString()}`, icon: DollarSign, color: "text-blue-600", bg: "bg-blue-50" },
-                    { label: "Net Profit", value: `$${totalNet.toLocaleString()}`, icon: TrendingUp, color: "text-emerald-600", bg: "bg-emerald-50" },
-                    { label: "Total Refunds", value: `$${totalRefunds}`, icon: RefreshCcw, color: "text-red-600", bg: "bg-red-50" },
-                    { label: "Avg Margin", value: `${avgMargin}%`, icon: Percent, color: "text-purple-600", bg: "bg-purple-50" },
-                ].map(({ label, value, icon: Icon, color, bg }) => (
-                    <Card key={label} className="hover:shadow-md transition-all border-slate-200">
-                        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                            <CardTitle className="text-sm font-medium text-slate-600">{label}</CardTitle>
-                            <div className={`p-1.5 rounded-lg ${bg}`}><Icon className={`h-4 w-4 ${color}`} /></div>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="text-2xl font-bold text-slate-900">{value}</div>
-                        </CardContent>
-                    </Card>
-                ))}
+            {/* 2 & 3. Waterfalls: Gross -> Net and Variance */}
+            <div className="grid gap-4 lg:grid-cols-2">
+                <ProfitWaterfall />
+                <ProfitVarianceBridge />
             </div>
 
-            {/* ── Gross vs Net over time ── */}
-            <Card className="shadow-sm">
-                <CardHeader>
-                    <CardTitle>Gross vs Net Profit Trend</CardTitle>
-                    <CardDescription>Monthly comparison of revenue and net profit</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="h-[280px]">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <LineChart data={profitData.grossVsNet}>
-                                <XAxis dataKey="month" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} />
-                                <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false}
-                                    tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
-                                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                                <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                    formatter={(v: number | undefined) => [`$${(v ?? 0).toLocaleString()}`]} />
-                                <Legend />
-                                <Line type="monotone" dataKey="gross" name="Gross Revenue" stroke="#3b82f6" strokeWidth={2.5} dot={{ r: 4, fill: "#3b82f6" }} />
-                                <Line type="monotone" dataKey="net" name="Net Profit" stroke="#10b981" strokeWidth={2.5} dot={{ r: 4, fill: "#10b981" }} />
-                            </LineChart>
-                        </ResponsiveContainer>
-                    </div>
-                </CardContent>
-            </Card>
+            {/* 4. Sankey Flow */}
+            <div className="grid gap-4 grid-cols-1">
+                <RevenueCostSankey />
+            </div>
 
-            {/* ── Profit by Category ── */}
-            <Card className="shadow-sm">
-                <CardHeader>
-                    <CardTitle>Gross vs Net Profit by Category</CardTitle>
-                    <CardDescription>Operating margin breakdown per product category</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="h-[280px]">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={profitData.byCategory}>
-                                <XAxis dataKey="item" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} />
-                                <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false}
-                                    tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
-                                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                                <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                    formatter={(v: number | undefined) => [`$${(v ?? 0).toLocaleString()}`]} />
-                                <Legend />
-                                <Bar dataKey="gross" name="Gross" fill="#94a3b8" radius={[5, 5, 0, 0]} />
-                                <Bar dataKey="cogs" name="COGS" fill="#f87171" radius={[5, 5, 0, 0]} />
-                                <Bar dataKey="net" name="Net Profit" fill="#3b82f6" radius={[5, 5, 0, 0]} />
-                            </BarChart>
-                        </ResponsiveContainer>
-                    </div>
-                </CardContent>
-            </Card>
-
-            {/* ── Profit per product + Refund Analysis ── */}
+            {/* 5 & 6. Matrix & Trend */}
             <div className="grid gap-4 lg:grid-cols-2">
+                <MenuEngineeringMatrix />
+                <MarginProfitTrend />
+            </div>
+
+            {/* 7, 8, 9. Prime Cost, Break-even, Unit Economics */}
+            <div className="grid gap-4 lg:grid-cols-3">
+                <div className="lg:col-span-1 flex flex-col gap-4">
+                    <PrimeCostTracker />
+                    <UnitEconomicsCards />
+                </div>
+                <div className="lg:col-span-2">
+                    <BreakEvenCard />
+                    <div className="mt-4">
+                        <DayTimeHeatmap />
+                    </div>
+                </div>
+            </div>
+
+            {/* 11. Expense Budget Gauges */}
+            <div className="grid gap-4 grid-cols-1">
+                <ExpenseBudgetGauges />
+            </div>
+
+            {/* 12 & 13. Refund Donut and What-If Panel */}
+            <div className="grid gap-4 lg:grid-cols-2">
+                <RefundBreakdownDonut />
+                <WhatIfScenario />
+            </div>
+
+            {/* ━━ EXISTING INTACT COMPONENTS ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */}
+            <div className="flex items-center gap-3 pt-8 pb-4">
+                <div className="h-px flex-1 bg-slate-200" />
+                <span className="text-xs font-bold uppercase tracking-widest text-slate-500 px-4">Legacy & Detailed Reports</span>
+                <div className="h-px flex-1 bg-slate-200" />
+            </div>
+
+            <div className="grid gap-4 lg:grid-cols-2">
+                {/* ── Gross vs Net over time ── */}
+                <Card className="shadow-sm">
+                    <CardHeader>
+                        <CardTitle>Gross vs Net Profit Trend</CardTitle>
+                        <CardDescription>Monthly comparison of revenue and net profit</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="h-[280px]">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <LineChart data={profitData.grossVsNet}>
+                                    <XAxis dataKey="month" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} />
+                                    <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false}
+                                        tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
+                                    <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                                    <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
+                                        formatter={(v: number | undefined) => [`$${(v ?? 0).toLocaleString()}`]} />
+                                    <Legend />
+                                    <Line type="monotone" dataKey="gross" name="Gross Revenue" stroke="#3b82f6" strokeWidth={2.5} dot={{ r: 4, fill: "#3b82f6" }} />
+                                    <Line type="monotone" dataKey="net" name="Net Profit" stroke="#10b981" strokeWidth={2.5} dot={{ r: 4, fill: "#10b981" }} />
+                                </LineChart>
+                            </ResponsiveContainer>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                {/* ── Profit by Category ── */}
+                <Card className="shadow-sm">
+                    <CardHeader>
+                        <CardTitle>Gross vs Net Profit by Category</CardTitle>
+                        <CardDescription>Operating margin breakdown per product category</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="h-[280px]">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <BarChart data={profitData.byCategory}>
+                                    <XAxis dataKey="item" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} />
+                                    <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false}
+                                        tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
+                                    <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                                    <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
+                                        formatter={(v: number | undefined) => [`$${(v ?? 0).toLocaleString()}`]} />
+                                    <Legend />
+                                    <Bar dataKey="gross" name="Gross" fill="#94a3b8" radius={[5, 5, 0, 0]} />
+                                    <Bar dataKey="cogs" name="COGS" fill="#f87171" radius={[5, 5, 0, 0]} />
+                                    <Bar dataKey="net" name="Net Profit" fill="#3b82f6" radius={[5, 5, 0, 0]} />
+                                </BarChart>
+                            </ResponsiveContainer>
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+
+            <div className="grid gap-4 lg:grid-cols-2">
+                {/* ── Profit per product ── */}
                 <Card className="shadow-sm">
                     <CardHeader>
                         <CardTitle>Profit per Product</CardTitle>
@@ -140,6 +182,7 @@ export function ProfitSection() {
                     </CardContent>
                 </Card>
 
+                {/* ── Refund Analysis ── */}
                 <Card className="shadow-sm">
                     <CardHeader>
                         <CardTitle>Refund Analysis</CardTitle>
