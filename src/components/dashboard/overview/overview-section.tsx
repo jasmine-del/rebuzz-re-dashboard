@@ -8,9 +8,9 @@ import {
 } from "recharts"
 import {
     TrendingUp, ArrowUpRight, DollarSign,
-    ShoppingBag, Package, CreditCard,
+    ShoppingBag, Package, CreditCard, User,
     Trophy, Clock, AlertTriangle, CheckCircle2,
-    Info, ChevronRight, ArrowRight, Star, Flame, Pencil, Check
+    Info, ChevronRight, ArrowRight, Star, Flame, Pencil, Check, CalendarIcon
 } from "lucide-react"
 import {
     Card, CardContent, CardDescription, CardHeader, CardTitle
@@ -20,11 +20,11 @@ import { Button } from "@/components/ui/button"
 import {
     Table, TableBody, TableCell, TableHead, TableHeader, TableRow
 } from "@/components/ui/table"
-import { overviewData } from "@/lib/mock-data"
+import { overviewData, paymentMethods, lowStockAlerts } from "@/lib/mock-data"
 import Link from "next/link"
 import { AiOverview } from "./ai-overview"
 
-const LOCATION_COLORS = ["#3b82f6", "#8b5cf6", "#ec4899"]
+const CATEGORY_COLORS = ["#3b82f6", "#8b5cf6", "#ec4899", "#f59e0b"]
 
 const insightIcon = (type: string) => {
     if (type === "positive") return <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" />
@@ -61,6 +61,19 @@ export function OverviewSection() {
 
     return (
         <div className="space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                <div>
+                    <h2 className="text-lg font-bold text-slate-900">Dashboard Overview</h2>
+                    <p className="text-sm text-slate-500">Track your business performance.</p>
+                </div>
+                <div className="flex items-center gap-2">
+                    <Button variant="outline" className="h-9 gap-2 text-slate-600 font-medium">
+                        <CalendarIcon className="h-4 w-4" />
+                        Today
+                    </Button>
+                </div>
+            </div>
+
             <AiOverview />
             
             {/* ── KPI cards ── */}
@@ -220,20 +233,25 @@ export function OverviewSection() {
                     </CardContent>
                 </Card>
 
-                {/* Sales by Location */}
+                {/* Sales by Category */}
                 <Card className="col-span-3 shadow-sm border-slate-200">
                     <CardHeader>
-                        <CardTitle className="text-slate-800">Sales by Location</CardTitle>
-                        <CardDescription>Revenue share across branches</CardDescription>
+                        <CardTitle className="text-slate-800">Sales by Category</CardTitle>
+                        <CardDescription>Revenue split across item types</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div className="h-[200px]">
                             <ResponsiveContainer width="100%" height="100%">
                                 <PieChart>
-                                    <Pie data={overviewData.salesByLocation} cx="50%" cy="50%"
+                                    <Pie data={[
+                                        { name: 'Hot Beverages', value: 45 },
+                                        { name: 'Pastries', value: 25 },
+                                        { name: 'Cold Drinks', value: 20 },
+                                        { name: 'Merch', value: 10 }
+                                    ]} cx="50%" cy="50%"
                                         innerRadius={55} outerRadius={80} paddingAngle={4} dataKey="value">
-                                        {overviewData.salesByLocation.map((_, i) => (
-                                            <Cell key={i} fill={LOCATION_COLORS[i % LOCATION_COLORS.length]} />
+                                        {[45, 25, 20, 10].map((_, i) => (
+                                            <Cell key={i} fill={CATEGORY_COLORS[i % CATEGORY_COLORS.length]} />
                                         ))}
                                     </Pie>
                                     <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }} />
@@ -241,18 +259,57 @@ export function OverviewSection() {
                             </ResponsiveContainer>
                         </div>
                         <div className="space-y-2 mt-2">
-                            {overviewData.salesByLocation.map((loc, i) => (
-                                <div key={loc.name} className="flex items-center justify-between text-sm">
+                            {[
+                                { name: 'Hot Beverages', value: 45 },
+                                { name: 'Pastries', value: 25 },
+                                { name: 'Cold Drinks', value: 20 },
+                                { name: 'Merch', value: 10 }
+                            ].map((cat, i) => (
+                                <div key={cat.name} className="flex items-center justify-between text-sm">
                                     <div className="flex items-center">
-                                        <div className="w-2.5 h-2.5 rounded-full mr-2.5" style={{ backgroundColor: LOCATION_COLORS[i] }} />
-                                        <span className="text-slate-600">{loc.name}</span>
+                                        <div className="w-2.5 h-2.5 rounded-full mr-2.5" style={{ backgroundColor: CATEGORY_COLORS[i] }} />
+                                        <span className="text-slate-600">{cat.name}</span>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <div className="w-20 h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                                            <div className="h-full rounded-full" style={{ width: `${loc.value}%`, backgroundColor: LOCATION_COLORS[i] }} />
+                                            <div className="h-full rounded-full" style={{ width: `${cat.value}%`, backgroundColor: CATEGORY_COLORS[i] }} />
                                         </div>
-                                        <span className="font-semibold w-8 text-right">{loc.value}%</span>
+                                        <span className="font-semibold w-8 text-right">{cat.value}%</span>
                                     </div>
+                                </div>
+                            ))}
+                        </div>
+                    </CardContent>
+                </Card>
+
+                {/* Payment Methods */}
+                <Card className="col-span-3 shadow-sm border-slate-200">
+                    <CardHeader>
+                        <CardTitle className="text-slate-800">Payment Methods</CardTitle>
+                        <CardDescription>Revenue split by payment type</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="h-[200px]">
+                            <ResponsiveContainer width="100%" height="100%">
+                                <PieChart>
+                                    <Pie data={paymentMethods} cx="50%" cy="50%"
+                                        innerRadius={55} outerRadius={80} paddingAngle={4} dataKey="value">
+                                        {paymentMethods.map((_, i) => (
+                                            <Cell key={i} fill={["#10b981", "#8b5cf6", "#f59e0b", "#3b82f6"][i % 4]} />
+                                        ))}
+                                    </Pie>
+                                    <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }} />
+                                </PieChart>
+                            </ResponsiveContainer>
+                        </div>
+                        <div className="space-y-2 mt-2">
+                            {paymentMethods.map((method, i) => (
+                                <div key={method.name} className="flex items-center justify-between text-sm">
+                                    <div className="flex items-center">
+                                        <div className="w-2.5 h-2.5 rounded-full mr-2.5" style={{ backgroundColor: ["#10b981", "#8b5cf6", "#f59e0b", "#3b82f6"][i] }} />
+                                        <span className="text-slate-600">{method.name}</span>
+                                    </div>
+                                    <div className="font-semibold">{method.value}%</div>
                                 </div>
                             ))}
                         </div>
@@ -311,6 +368,35 @@ export function OverviewSection() {
                                     <div className="text-xs text-slate-500">{item.sold} sold</div>
                                 </div>
                                 <div className="text-sm font-bold text-emerald-600">${item.revenue}</div>
+                            </div>
+                        ))}
+                    </CardContent>
+                </Card>
+
+                {/* Low Stock Alerts */}
+                <Card className="col-span-3 lg:col-span-2 shadow-sm border-slate-200 border-l-4 border-l-amber-500">
+                    <CardHeader className="flex flex-row items-center justify-between">
+                        <div>
+                            <CardTitle className="text-slate-800 flex items-center gap-2">
+                                <AlertTriangle className="h-5 w-5 text-amber-500" />
+                                Low Stock Alerts
+                            </CardTitle>
+                            <CardDescription>Items running out soon</CardDescription>
+                        </div>
+                        <Button variant="ghost" size="sm" asChild className="text-blue-600 hover:text-blue-700">
+                            <Link href="/inventory">Restock <ChevronRight className="h-3 w-3 ml-1" /></Link>
+                        </Button>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                        {lowStockAlerts.map((item) => (
+                            <div key={item.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
+                                <div>
+                                    <div className="font-semibold text-slate-900 text-sm">{item.name}</div>
+                                    <div className="text-xs text-slate-500 mt-0.5">Remaining: <span className="font-bold text-slate-700">{item.remaining}</span></div>
+                                </div>
+                                <Badge className={item.status === 'critical' ? 'bg-red-100 text-red-700 hover:bg-red-100' : 'bg-amber-100 text-amber-700 hover:bg-amber-100'}>
+                                    {item.status}
+                                </Badge>
                             </div>
                         ))}
                     </CardContent>
@@ -380,6 +466,37 @@ export function OverviewSection() {
                     </div>
                 </CardContent>
             </Card>
+
+            {/* ── Actionable Alerts Row ── */}
+            <div className="grid gap-4 sm:grid-cols-3">
+                <div className="flex items-center p-4 bg-red-50 border border-red-100 rounded-xl cursor-pointer hover:bg-red-100/80 transition-colors">
+                    <div className="p-3 bg-white rounded-lg shadow-sm mr-4">
+                        <AlertTriangle className="h-6 w-6 text-red-500" />
+                    </div>
+                    <div>
+                        <h4 className="text-sm font-bold text-red-900">High Expenses Detected</h4>
+                        <p className="text-xs text-red-700 mt-1">Marketing spend is 20% over budget.</p>
+                    </div>
+                </div>
+                <div className="flex items-center p-4 bg-amber-50 border border-amber-100 rounded-xl cursor-pointer hover:bg-amber-100/80 transition-colors">
+                    <div className="p-3 bg-white rounded-lg shadow-sm mr-4">
+                        <Package className="h-6 w-6 text-amber-500" />
+                    </div>
+                    <div>
+                        <h4 className="text-sm font-bold text-amber-900">3 Items Low on Stock</h4>
+                        <p className="text-xs text-amber-700 mt-1">Coffee beans and milk are running low.</p>
+                    </div>
+                </div>
+                <div className="flex items-center p-4 bg-blue-50 border border-blue-100 rounded-xl cursor-pointer hover:bg-blue-100/80 transition-colors">
+                    <div className="p-3 bg-white rounded-lg shadow-sm mr-4">
+                        <User className="h-6 w-6 text-blue-500" />
+                    </div>
+                    <div>
+                        <h4 className="text-sm font-bold text-blue-900">5 Inactive VIP Customers</h4>
+                        <p className="text-xs text-blue-700 mt-1">Send a win-back offer now.</p>
+                    </div>
+                </div>
+            </div>
         </div>
     )
 }

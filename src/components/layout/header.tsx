@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Bell, Search, User, LogOut, Settings as SettingsIcon, HelpCircle, CheckCheck, X } from "lucide-react"
+import { Bell, Search, User, LogOut, Settings as SettingsIcon, HelpCircle, CheckCheck, X, Download, PlusCircle, PackagePlus, Receipt, ListTree } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import {
     DropdownMenu,
@@ -46,6 +46,58 @@ export function Header() {
             </div>
 
             <div className="flex items-center space-x-3">
+                {/* ── Global Date Range Picker ── */}
+                <div className="hidden md:flex items-center space-x-2 mr-2">
+                    <span className="text-xs text-slate-400 font-medium uppercase tracking-wider">Date:</span>
+                    <select
+                        className="h-8 text-sm bg-white border border-slate-200 rounded-md px-3 text-slate-700 outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
+                        defaultValue="today"
+                    >
+                        <option value="today">Today</option>
+                        <option value="yesterday">Yesterday</option>
+                        <option value="this_week">This Week</option>
+                        <option value="this_month">This Month</option>
+                        <option value="last_3_months">Last 3 Months</option>
+                        <option value="this_year">This Year</option>
+                    </select>
+                </div>
+
+                {/* ── Export Button ── */}
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button variant="outline" size="sm" className="hidden lg:flex shadow-sm">
+                            <Download className="h-4 w-4 mr-2" />
+                            Export
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuItem className="cursor-pointer">Export as PDF</DropdownMenuItem>
+                        <DropdownMenuItem className="cursor-pointer">Export as Excel (.xlsx)</DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+
+                {/* ── Quick Shortcuts ── */}
+                <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                        <Button size="sm" className="bg-blue-600 hover:bg-blue-700 shadow-sm hidden sm:flex">
+                            <PlusCircle className="h-4 w-4 mr-2" />
+                            Quick Add
+                        </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                        <DropdownMenuItem className="cursor-pointer">
+                            <PackagePlus className="mr-2 h-4 w-4" /> Add Product
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="cursor-pointer">
+                            <Receipt className="mr-2 h-4 w-4" /> Add Expense
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem className="cursor-pointer">
+                            <ListTree className="mr-2 h-4 w-4" /> View Inventory
+                        </DropdownMenuItem>
+                    </DropdownMenuContent>
+                </DropdownMenu>
+
                 {/* ── Notification Dropdown ── */}
                 <DropdownMenu>
                     <DropdownMenuTrigger asChild>

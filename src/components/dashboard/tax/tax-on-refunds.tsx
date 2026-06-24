@@ -18,7 +18,7 @@ export function TaxOnRefunds() {
                             <RefreshCcw className="w-4 h-4 text-red-400" />
                             <span className="text-xs font-semibold text-slate-500">Refunded Value</span>
                         </div>
-                        <p className="text-xl font-bold text-slate-900">${taxOnRefundsData.refundValue.toLocaleString()}</p>
+                        <p className="text-xl font-bold text-slate-900">Rs {taxOnRefundsData.refundValue.toLocaleString()}</p>
                         <p className="text-xs text-slate-400 mt-1">{taxOnRefundsData.refundCount} transactions</p>
                     </div>
 
@@ -27,7 +27,7 @@ export function TaxOnRefunds() {
                             <span className="w-4 h-4 flex items-center justify-center rounded-full bg-emerald-200 text-emerald-700 text-[10px] font-bold">T</span>
                             <span className="text-xs font-semibold text-slate-500">Tax Reversed</span>
                         </div>
-                        <p className="text-xl font-bold text-emerald-600">-${taxOnRefundsData.taxReversed.toFixed(2)}</p>
+                        <p className="text-xl font-bold text-emerald-600">-Rs {taxOnRefundsData.taxReversed.toFixed(2)}</p>
                         <p className="text-xs text-slate-400 mt-1">Deducted from liability</p>
                     </div>
                 </div>

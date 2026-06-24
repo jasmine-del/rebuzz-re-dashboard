@@ -27,19 +27,6 @@ export default function DashboardPage() {
           <h2 className="text-3xl font-bold tracking-tight text-slate-900">Dashboard Overview</h2>
           <p className="text-slate-500">Welcome back, Jasmine. Here&apos;s what&apos;s happening with Rebuzz POS today.</p>
         </div>
-        <div className="flex items-center space-x-2">
-          <div className="flex items-center bg-white border rounded-md px-3 py-1 text-sm shadow-sm">
-            <Calendar className="h-4 w-4 mr-2 text-slate-400" />
-            <span className="text-slate-600 font-medium">Oct 12, 2023 - Oct 19, 2023</span>
-          </div>
-          <Button variant="outline" size="sm" className="shadow-sm">
-            <Download className="h-4 w-4 mr-2" />
-            Export
-          </Button>
-          <Button size="sm" className="bg-blue-600 hover:bg-blue-700 shadow-md shadow-blue-900/10">
-            Create Order
-          </Button>
-        </div>
       </div>
 
       {/* Section tabs */}

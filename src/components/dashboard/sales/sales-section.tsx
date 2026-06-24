@@ -14,8 +14,9 @@ import {
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { AlertTriangle, CheckCircle2, Info, TrendingUp, CalendarDays, Target, ArrowDownRight, ArrowUpRight, TrendingDown, ArrowRight, CloudRain, CloudSun, MapPin, Sparkles, Calendar } from "lucide-react"
-import { salesData } from "@/lib/mock-data"
+import { AlertTriangle, CheckCircle2, Info, TrendingUp, CalendarDays, Target, ArrowDownRight, ArrowUpRight, TrendingDown, ArrowRight, CloudRain, CloudSun, MapPin, Sparkles, Calendar, Search } from "lucide-react"
+import { salesData, timeWiseProductSales } from "@/lib/mock-data"
+import { Input } from "@/components/ui/input"
 
 const campaignColors = {
     Pre: "#94a3b8",
@@ -51,8 +52,104 @@ function Sparkline({ data, positive }: { data: number[]; positive: boolean }) {
 }
 
 export function SalesPerformanceSection() {
+    const [productSearch, setProductSearch] = useState("")
+    
+    const filteredTopItems = salesData.topSellingItems.filter(item => 
+        item.name.toLowerCase().includes(productSearch.toLowerCase()) || 
+        item.category.toLowerCase().includes(productSearch.toLowerCase())
+    )
     return (
         <div className="space-y-8">
+            {/* ── Revenue by Product ── */}
+            <Card className="shadow-sm">
+                <CardHeader>
+                    <CardTitle>Revenue vs Profit by Product</CardTitle>
+                    <CardDescription>Comparing top-line revenue against net profit per product</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="h-[320px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={salesData.revenueByProduct} barGap={4}>
+                                <XAxis dataKey="name" stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} />
+                                <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
+                                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                                <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
+                                    formatter={(v: any) => [`$${v.toLocaleString()}`, undefined]}
+                                />
+                                <Legend />
+                                <Bar dataKey="revenue" name="Revenue" fill="#3b82f6" radius={[5, 5, 0, 0]} />
+                                <Bar dataKey="profit" name="Profit" fill="#10b981" radius={[5, 5, 0, 0]} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </div>
+                </CardContent>
+            </Card>
+
+            {/* ── Sales Trend Tabs ── */}
+            <Card className="shadow-sm">
+                <CardHeader>
+                    <CardTitle>Sales Trends</CardTitle>
+                    <CardDescription>Revenue over time – switch between daily, weekly, and monthly views</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <Tabs defaultValue="daily">
+                        <TabsList className="mb-4">
+                            <TabsTrigger value="daily">Daily</TabsTrigger>
+                            <TabsTrigger value="weekly">Weekly</TabsTrigger>
+                            <TabsTrigger value="monthly">Monthly</TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="daily">
+                            <div className="h-[260px]">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <AreaChart data={salesData.dailyTrend}>
+                                        <defs>
+                                            <linearGradient id="gDaily" x1="0" y1="0" x2="0" y2="1">
+                                                <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.2} />
+                                                <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                                            </linearGradient>
+                                        </defs>
+                                        <XAxis dataKey="date" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} />
+                                        <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `$${(v / 1000).toFixed(1)}k`} />
+                                        <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                                        <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
+                                            formatter={(v: any) => [`$${v.toLocaleString()}`, "Sales"]} />
+                                        <Area type="monotone" dataKey="sales" stroke="#3b82f6" strokeWidth={2.5} fill="url(#gDaily)" dot={{ r: 3, fill: "#3b82f6" }} />
+                                    </AreaChart>
+                                </ResponsiveContainer>
+                            </div>
+                        </TabsContent>
+                        <TabsContent value="weekly">
+                            <div className="h-[260px]">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <BarChart data={salesData.weeklyTrend}>
+                                        <XAxis dataKey="week" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} />
+                                        <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
+                                        <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                                        <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
+                                            formatter={(v: any) => [`$${v.toLocaleString()}`, "Weekly Sales"]} />
+                                        <Bar dataKey="sales" fill="#8b5cf6" radius={[6, 6, 0, 0]} />
+                                    </BarChart>
+                                </ResponsiveContainer>
+                            </div>
+                        </TabsContent>
+                        <TabsContent value="monthly">
+                            <div className="h-[260px]">
+                                <ResponsiveContainer width="100%" height="100%">
+                                    <LineChart data={salesData.monthlyTrend}>
+                                        <XAxis dataKey="month" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} />
+                                        <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
+                                        <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
+                                        <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
+                                            formatter={(v: any) => [`$${v.toLocaleString()}`, "Monthly Sales"]} />
+                                        <Line type="monotone" dataKey="sales" stroke="#ec4899" strokeWidth={2.5} dot={{ r: 4, fill: "#ec4899" }} />
+                                    </LineChart>
+                                </ResponsiveContainer>
+                            </div>
+                        </TabsContent>
+                    </Tabs>
+                </CardContent>
+            </Card>
+
             {/* ── Forecast & Target ── */}
             {/* ── Forecast & Target ── */}
             <div className="grid gap-4 lg:grid-cols-2">
@@ -209,95 +306,7 @@ export function SalesPerformanceSection() {
                 </Card>
             </div>
 
-            {/* ── Revenue by Product ── */}
-            <Card className="shadow-sm">
-                <CardHeader>
-                    <CardTitle>Revenue vs Profit by Product</CardTitle>
-                    <CardDescription>Comparing top-line revenue against net profit per product</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <div className="h-[320px]">
-                        <ResponsiveContainer width="100%" height="100%">
-                            <BarChart data={salesData.revenueByProduct} barGap={4}>
-                                <XAxis dataKey="name" stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} />
-                                <YAxis stroke="#94a3b8" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
-                                <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                                <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                    formatter={(v: any) => [`$${v.toLocaleString()}`, undefined]}
-                                />
-                                <Legend />
-                                <Bar dataKey="revenue" name="Revenue" fill="#3b82f6" radius={[5, 5, 0, 0]} />
-                                <Bar dataKey="profit" name="Profit" fill="#10b981" radius={[5, 5, 0, 0]} />
-                            </BarChart>
-                        </ResponsiveContainer>
-                    </div>
-                </CardContent>
-            </Card>
 
-            {/* ── Sales Trend Tabs ── */}
-            <Card className="shadow-sm">
-                <CardHeader>
-                    <CardTitle>Sales Trends</CardTitle>
-                    <CardDescription>Revenue over time – switch between daily, weekly, and monthly views</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <Tabs defaultValue="daily">
-                        <TabsList className="mb-4">
-                            <TabsTrigger value="daily">Daily</TabsTrigger>
-                            <TabsTrigger value="weekly">Weekly</TabsTrigger>
-                            <TabsTrigger value="monthly">Monthly</TabsTrigger>
-                        </TabsList>
-                        <TabsContent value="daily">
-                            <div className="h-[260px]">
-                                <ResponsiveContainer width="100%" height="100%">
-                                    <AreaChart data={salesData.dailyTrend}>
-                                        <defs>
-                                            <linearGradient id="gDaily" x1="0" y1="0" x2="0" y2="1">
-                                                <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.2} />
-                                                <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
-                                            </linearGradient>
-                                        </defs>
-                                        <XAxis dataKey="date" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} />
-                                        <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `$${(v / 1000).toFixed(1)}k`} />
-                                        <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                                        <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                            formatter={(v: any) => [`$${v.toLocaleString()}`, "Sales"]} />
-                                        <Area type="monotone" dataKey="sales" stroke="#3b82f6" strokeWidth={2.5} fill="url(#gDaily)" dot={{ r: 3, fill: "#3b82f6" }} />
-                                    </AreaChart>
-                                </ResponsiveContainer>
-                            </div>
-                        </TabsContent>
-                        <TabsContent value="weekly">
-                            <div className="h-[260px]">
-                                <ResponsiveContainer width="100%" height="100%">
-                                    <BarChart data={salesData.weeklyTrend}>
-                                        <XAxis dataKey="week" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} />
-                                        <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
-                                        <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                                        <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                            formatter={(v: any) => [`$${v.toLocaleString()}`, "Weekly Sales"]} />
-                                        <Bar dataKey="sales" fill="#8b5cf6" radius={[6, 6, 0, 0]} />
-                                    </BarChart>
-                                </ResponsiveContainer>
-                            </div>
-                        </TabsContent>
-                        <TabsContent value="monthly">
-                            <div className="h-[260px]">
-                                <ResponsiveContainer width="100%" height="100%">
-                                    <LineChart data={salesData.monthlyTrend}>
-                                        <XAxis dataKey="month" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} />
-                                        <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
-                                        <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
-                                        <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                            formatter={(v: any) => [`$${v.toLocaleString()}`, "Monthly Sales"]} />
-                                        <Line type="monotone" dataKey="sales" stroke="#ec4899" strokeWidth={2.5} dot={{ r: 4, fill: "#ec4899" }} />
-                                    </LineChart>
-                                </ResponsiveContainer>
-                            </div>
-                        </TabsContent>
-                    </Tabs>
-                </CardContent>
-            </Card>
 
             {/* ── Peak Hours & Peak Days ── */}
             <div className="grid gap-4 lg:grid-cols-2">
@@ -358,9 +367,20 @@ export function SalesPerformanceSection() {
             {/* ── Top Selling + Slow Moving ── */}
             <div className="grid gap-4 lg:grid-cols-2">
                 <Card className="shadow-sm">
-                    <CardHeader>
-                        <CardTitle>Top Selling Items</CardTitle>
-                        <CardDescription>Products contributing most to revenue growth</CardDescription>
+                    <CardHeader className="flex flex-row items-center justify-between pb-2">
+                        <div>
+                            <CardTitle>Top Selling Items</CardTitle>
+                            <CardDescription>Products contributing most to revenue growth</CardDescription>
+                        </div>
+                        <div className="relative w-48">
+                            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                            <Input 
+                                placeholder="Search products..." 
+                                className="pl-8 h-8 text-xs" 
+                                value={productSearch}
+                                onChange={(e) => setProductSearch(e.target.value)}
+                            />
+                        </div>
                     </CardHeader>
                     <CardContent>
                         <Table>
@@ -373,7 +393,7 @@ export function SalesPerformanceSection() {
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
-                                {salesData.topSellingItems.map((item) => (
+                                {filteredTopItems.length > 0 ? filteredTopItems.map((item) => (
                                     <TableRow key={item.id}>
                                         <TableCell className="font-medium">{item.name}</TableCell>
                                         <TableCell><Badge variant="secondary" className="font-normal">{item.category}</Badge></TableCell>
@@ -387,7 +407,11 @@ export function SalesPerformanceSection() {
                                             </Badge>
                                         </TableCell>
                                     </TableRow>
-                                ))}
+                                )) : (
+                                    <TableRow>
+                                        <TableCell colSpan={4} className="h-24 text-center text-slate-500">No products found matching "{productSearch}"</TableCell>
+                                    </TableRow>
+                                )}
                             </TableBody>
                         </Table>
                     </CardContent>
@@ -427,6 +451,28 @@ export function SalesPerformanceSection() {
                     </CardContent>
                 </Card>
             </div>
+
+            {/* ── Time-Wise Product Analysis ── */}
+            <Card className="shadow-sm border-blue-100">
+                <CardHeader>
+                    <CardTitle className="text-blue-900">Time-Wise Product Analysis</CardTitle>
+                    <CardDescription>Top performing products specific to times of day</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        {timeWiseProductSales.map((item, idx) => (
+                            <div key={idx} className="p-4 rounded-xl border border-slate-100 bg-slate-50/50 hover:bg-white hover:shadow-sm transition-all duration-200">
+                                <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">{item.time}</div>
+                                <div className="font-bold text-slate-800 mb-1">{item.product}</div>
+                                <div className="flex items-center justify-between text-sm mt-3">
+                                    <span className="text-slate-500">{item.volume} units</span>
+                                    <span className="font-semibold text-emerald-600">${item.revenue}</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </CardContent>
+            </Card>
 
             {/* ── Campaign & Price Impact Analysis ── */}
             <div className="grid gap-4 lg:grid-cols-2">
