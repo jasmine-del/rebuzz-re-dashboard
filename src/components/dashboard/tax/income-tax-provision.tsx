@@ -31,9 +31,9 @@ export function IncomeTaxProvision() {
                     </div>
 
                     {/* Tax Provision */}
-                    <div className="flex-1 text-center p-4 rounded-2xl bg-red-500/10 border border-red-500/30">
-                        <p className="text-xs font-medium text-red-400 mb-1 uppercase tracking-wide">Annual Tax Rate</p>
-                        <p className="text-2xl font-bold text-red-400">{corporateIncomeRate}%</p>
+                    <div className="flex-1 text-center p-4 rounded-2xl bg-white/5 border  border-white/10">
+                        <p className="text-xs font-medium text-slate-400 mb-1 uppercase tracking-wide">Annual Tax Rate</p>
+                        <p className="text-2xl font-bold text-slate-100">{corporateIncomeRate}%</p>
                         <p className="text-[10px] text-slate-500 mt-1">Corporate income tax rate</p>
                     </div>
 
