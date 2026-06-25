@@ -1,4 +1,3 @@
-import { TaxCollectedRemitted } from "@/components/dashboard/tax/tax-collected-remitted"
 import { TaxableExemptSplit } from "@/components/dashboard/tax/taxable-exempt-split"
 import { TaxByCategory } from "@/components/dashboard/tax/tax-by-category"
 import { TaxRateBreakdown } from "@/components/dashboard/tax/tax-rate-breakdown"
@@ -11,7 +10,6 @@ import { TaxAuditTable } from "@/components/dashboard/tax/tax-audit-table"
 import { VatSettlementCard } from "@/components/dashboard/tax/vat-settlement-card"
 import { Vat20Summary } from "@/components/dashboard/tax/vat-20-summary"
 import { TdsTracker } from "@/components/dashboard/tax/tds-tracker"
-import { VatOverview } from "@/components/dashboard/tax/vat-overview"
 import { TaxKPIs } from "@/components/dashboard/tax/tax-kpis"
 import { WhatChanged } from "@/components/dashboard/tax/what-changed"
 import { VatTrend } from "@/components/dashboard/tax/vat-trend"
@@ -75,7 +73,7 @@ export default function TaxAnalyticsPage() {
                     </div>
 
                     <div className="grid gap-4 lg:grid-cols-2">
-                        <TaxCollectedRemitted />
+
                         <TaxableExemptSplit />
                     </div>
 
@@ -88,7 +86,7 @@ export default function TaxAnalyticsPage() {
                         <MonthlyTaxTrend />
                     </div>
 
-                    <VatOverview />
+
                 </section>
 
                 {/*  Your VAT return */}

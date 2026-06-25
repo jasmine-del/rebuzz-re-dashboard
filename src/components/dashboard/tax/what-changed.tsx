@@ -30,10 +30,12 @@ export function WhatChanged() {
                             {wentUp ? "▲" : "▼"} Rs {Math.abs(vatBillChange).toLocaleString()} ({vatBillChangePct.toFixed(1)}%)
                         </span>
                     </div>
-                    <div className="text-right">
-                        <p className="text-xs text-slate-400 uppercase tracking-wide mb-1">This month</p>
-                        <p className="text-2xl font-bold text-slate-900">Rs {netVatPayable.toLocaleString()}</p>
+
+                    <div className="bg-blue-600 text-white p-5 rounded-xl shadow-md w-full md:w-auto text-center shrink-0">
+                        <p className="text-blue-100 text-xs font-semibold uppercase tracking-wider mb-1">Net VAT Payable</p>
+                        <p className="text-4xl font-black tracking-tight">Rs {netVatPayable.toLocaleString()}</p>
                     </div>
+
                 </div>
 
                 {/* The why */}
