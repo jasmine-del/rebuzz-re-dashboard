@@ -13,6 +13,9 @@ import { Vat20Summary } from "@/components/dashboard/tax/vat-20-summary"
 import { TdsTracker } from "@/components/dashboard/tax/tds-tracker"
 import { VatOverview } from "@/components/dashboard/tax/vat-overview"
 import { TaxKPIs } from "@/components/dashboard/tax/tax-kpis"
+import { WhatChanged } from "@/components/dashboard/tax/what-changed"
+import { VatTrend } from "@/components/dashboard/tax/vat-trend"
+import { MonthlyTaxTrend } from "@/components/dashboard/tax/monthly-tax-trend"
 
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, Calendar, FileText, Download } from "lucide-react"
@@ -59,6 +62,7 @@ export default function TaxAnalyticsPage() {
 
                     <VatSettlementCard />
                     <TaxKPIs />
+                    <WhatChanged />
                 </section>
 
                 {/*  VAT breakdown */}
@@ -77,6 +81,11 @@ export default function TaxAnalyticsPage() {
                         <TaxByCategory />
                         <TaxRateBreakdown />
                     </div>
+                    <div className="grid gap-4 lg:grid-cols-2">
+                        <VatTrend />
+                        <MonthlyTaxTrend />
+                    </div>
+
                     <VatOverview />
                 </section>
 
