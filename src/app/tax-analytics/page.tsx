@@ -16,6 +16,8 @@ import { TaxKPIs } from "@/components/dashboard/tax/tax-kpis"
 import { WhatChanged } from "@/components/dashboard/tax/what-changed"
 import { VatTrend } from "@/components/dashboard/tax/vat-trend"
 import { MonthlyTaxTrend } from "@/components/dashboard/tax/monthly-tax-trend"
+import { UnclaimedVat } from "@/components/dashboard/tax/unclaimed-vat"
+import { NoVatPurchases } from "@/components/dashboard/tax/no-vat-purchases"
 
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, Calendar, FileText, Download } from "lucide-react"
@@ -113,6 +115,12 @@ export default function TaxAnalyticsPage() {
                         <TdsTracker />
                         <TaxOnRefunds />
                     </div>
+
+                    <div className="grid gap-4 lg:grid-cols-2">
+                        <UnclaimedVat />
+                        <NoVatPurchases />
+                    </div>
+
                 </section>
 
                 {/*  Income tax */}
