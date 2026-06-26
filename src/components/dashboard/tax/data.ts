@@ -108,7 +108,7 @@ export const taxByCategoryData = [
     { category: "Food", base: 400000, tax: 400000 * 0.13, rate: 13, fill: "#f59e0b" },
     { category: "Retail", base: 200000, tax: 200000 * 0.13, rate: 13, fill: "#ec4899" },
     { category: "Beverages", base: 0, tax: 0, rate: 13, fill: "#10b981" },
-    { category: "Bakery", base: 300000, tax: 0, rate: 0, fill: "#cbd5e1" }, // Bakery exempt in this mock
+    { category: "Bakery", base: 300000, tax: 39000, rate: 13, fill: "#6366f1" }, // Bakery taxable @ 13%
 ];
 
 // --- WIDGET 5: Tax Rate Breakdown Table ---
