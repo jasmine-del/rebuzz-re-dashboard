@@ -32,7 +32,7 @@ export function WhatChanged() {
                     </div>
 
                     <div className="bg-blue-600 text-white p-5 rounded-xl shadow-md w-full md:w-auto text-center shrink-0">
-                        <p className="text-blue-100 text-xs font-semibold uppercase tracking-wider mb-1">Net VAT Payable</p>
+                        <p className="text-blue-100 text-xs font-semibold uppercase tracking-wider mb-1">This month</p>
                         <p className="text-4xl font-black tracking-tight">Rs {netVatPayable.toLocaleString()}</p>
                     </div>
 
