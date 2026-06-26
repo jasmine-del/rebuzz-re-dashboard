@@ -24,7 +24,7 @@ export function TaxReconciliation() {
                     </div>
                     <span className="text-slate-300 font-bold text-xl">−</span>
                     <div className="text-center flex-1">
-                        <p className="text-xs font-semibold text-slate-500 mb-1 uppercase">Input VAT</p>
+                        <p className="text-xs font-semibold text-slate-500 mb-1 uppercase">VAT paid</p>
                         <p className="text-lg font-bold text-slate-900">Rs {inputVat.toLocaleString()}</p>
                     </div>
                     <span className="text-slate-300 font-bold text-xl">−</span>
@@ -39,7 +39,7 @@ export function TaxReconciliation() {
                     </div>
                     <span className="text-slate-300 font-bold text-xl">=</span>
                     <div className="text-center flex-1 p-2 rounded-lg bg-white border border-slate-200 shadow-sm">
-                        <p className="text-xs font-semibold text-slate-500 mb-1 uppercase">True Balance</p>
+                        <p className="text-xs font-semibold text-slate-500 mb-1 uppercase">Still owed</p>
                         <p className="text-xl font-extrabold text-blue-600">Rs {calculatedBalance.toFixed(2)}</p>
                     </div>
                 </div>

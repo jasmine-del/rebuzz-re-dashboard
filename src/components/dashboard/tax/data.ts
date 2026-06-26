@@ -14,7 +14,7 @@ export const taxCollectedStandard = taxableStandardSales * 0.13; // 156,000
 export const totalTaxCollected = taxCollectedStandard; // 156,000
 
 // Input VAT & Refunds for Settlement Band
-export const inputVat = 54600; 
+export const inputVat = 54600;
 export const vatRefunds = 1950;
 // Claimed input VAT vs total eligible
 export const totalEligibleInputVat = 62400; // What could have been claimed
@@ -81,8 +81,8 @@ export const thisMonthVsLastMonth = {
 // --- WIDGET 1: KPI Data ---
 export const taxKpiData = [
     { title: "Total Sales", value: `Rs ${grossRevenue.toLocaleString()}`, change: 12.4, isGood: true, sparkline: [1300000, 1320000, 1400000, 1350000, 1450000, 1480000, grossRevenue], explainer: "Total revenue this month before any deductions. Higher sales means more VAT to collect and remit." },
-    { title: "Output VAT Collected", value: `Rs ${totalTaxCollected.toLocaleString()}`, change: 8.5, isGood: false, sparkline: [140000, 145000, 150000, 155000, 148000, 156000, totalTaxCollected], explainer: "VAT you charged customers at 13%. This money belongs to IRD — you're holding it on their behalf." },
-    { title: "Input VAT Claimed", value: `Rs ${inputVat.toLocaleString()}`, change: 2.1, isGood: true, sparkline: [50000, 50000, 50000, 53000, 50000, 54600, inputVat], explainer: "VAT you paid on purchases (supplies, rent, etc.). This offsets what you owe — the higher, the better." },
+    { title: "VAT Collected", value: `Rs ${totalTaxCollected.toLocaleString()}`, change: 8.5, isGood: false, sparkline: [140000, 145000, 150000, 155000, 148000, 156000, totalTaxCollected], explainer: "VAT you charged customers at 13%. This money belongs to IRD — you're holding it on their behalf." },
+    { title: "VAT Paid on Purchases", value: `Rs ${inputVat.toLocaleString()}`, change: 2.1, isGood: true, sparkline: [50000, 50000, 50000, 53000, 50000, 54600, inputVat], explainer: "VAT you paid on purchases (supplies, rent, etc.). This offsets what you owe — the higher, the better." },
     { title: "Net VAT Payable", value: `Rs ${netVatPayable.toLocaleString()}`, change: 11.2, isGood: false, sparkline: [80000, 85000, 90000, 92000, 88000, 99450, netVatPayable], explainer: "What you actually owe IRD = Output VAT − Input VAT − Refunds. This is your real tax bill." },
 ];
 
@@ -170,28 +170,28 @@ export const auditTableData = [
 
 // --- WIDGET 12: Overall Tax Burden ---
 export const overallTaxBurdenData = [
-  { name: 'Net VAT Payable', value: netVatPayable, fill: '#6366f1' },
-  { name: 'Income Tax (Monthly)', value: monthlyIncomeTaxProvision, fill: '#ef4444' },
-  { name: 'TDS on Rent', value: tdsTrackerData.tdsAmount, fill: '#f59e0b' },
-  { name: 'Net Profit (After Tax)', value: afterTaxNetProfit / 12, fill: '#10b981' }
+    { name: 'Net VAT Payable', value: netVatPayable, fill: '#6366f1' },
+    { name: 'Income Tax (Monthly)', value: monthlyIncomeTaxProvision, fill: '#ef4444' },
+    { name: 'TDS on Rent', value: tdsTrackerData.tdsAmount, fill: '#f59e0b' },
+    { name: 'Net Profit (After Tax)', value: afterTaxNetProfit / 12, fill: '#10b981' }
 ];
 
 // --- WIDGET 13: Monthly Tax Trend (6 months) ---
 export const monthlyTaxTrend = [
     { month: "Bhadra", outputVat: 140000, inputVat: 50000, netVat: 90000, incomeTax: 7500, totalBurden: 97500 },
-    { month: "Ashoj",  outputVat: 145000, inputVat: 50000, netVat: 95000, incomeTax: 7700, totalBurden: 102700 },
+    { month: "Ashoj", outputVat: 145000, inputVat: 50000, netVat: 95000, incomeTax: 7700, totalBurden: 102700 },
     { month: "Kartik", outputVat: 150000, inputVat: 50000, netVat: 100000, incomeTax: 7900, totalBurden: 107900 },
-    { month: "Mangsir",outputVat: 155000, inputVat: 53000, netVat: 102000, incomeTax: 8100, totalBurden: 110100 },
-    { month: "Poush",  outputVat: 148000, inputVat: 50000, netVat: 98000, incomeTax: 7400, totalBurden: 105400 },
-    { month: "Magh",   outputVat: totalTaxCollected, inputVat: inputVat, netVat: netVatPayable, incomeTax: Math.round(monthlyIncomeTaxProvision), totalBurden: Math.round(netVatPayable + monthlyIncomeTaxProvision) },
+    { month: "Mangsir", outputVat: 155000, inputVat: 53000, netVat: 102000, incomeTax: 8100, totalBurden: 110100 },
+    { month: "Poush", outputVat: 148000, inputVat: 50000, netVat: 98000, incomeTax: 7400, totalBurden: 105400 },
+    { month: "Magh", outputVat: totalTaxCollected, inputVat: inputVat, netVat: netVatPayable, incomeTax: Math.round(monthlyIncomeTaxProvision), totalBurden: Math.round(netVatPayable + monthlyIncomeTaxProvision) },
 ];
 
 // --- WIDGET 14: Input vs Output VAT Trend ---
 export const vatTrendData = [
     { month: "Bhadra", outputVat: 140000, inputVat: 50000, netPayable: 90000 },
-    { month: "Ashoj",  outputVat: 145000, inputVat: 50000, netPayable: 95000 },
+    { month: "Ashoj", outputVat: 145000, inputVat: 50000, netPayable: 95000 },
     { month: "Kartik", outputVat: 150000, inputVat: 50000, netPayable: 100000 },
-    { month: "Mangsir",outputVat: 155000, inputVat: 53000, netPayable: 102000 },
-    { month: "Poush",  outputVat: 148000, inputVat: 50000, netPayable: 98000 },
-    { month: "Magh",   outputVat: totalTaxCollected, inputVat: inputVat, netPayable: netVatPayable },
+    { month: "Mangsir", outputVat: 155000, inputVat: 53000, netPayable: 102000 },
+    { month: "Poush", outputVat: 148000, inputVat: 50000, netPayable: 98000 },
+    { month: "Magh", outputVat: totalTaxCollected, inputVat: inputVat, netPayable: netVatPayable },
 ];

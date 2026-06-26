@@ -16,6 +16,8 @@ import { VatTrend } from "@/components/dashboard/tax/vat-trend"
 import { MonthlyTaxTrend } from "@/components/dashboard/tax/monthly-tax-trend"
 import { UnclaimedVat } from "@/components/dashboard/tax/unclaimed-vat"
 import { NoVatPurchases } from "@/components/dashboard/tax/no-vat-purchases"
+import { TdsReceivable } from "@/components/dashboard/tax/tds-receivable"
+
 
 import { Button } from "@/components/ui/button"
 import { ArrowLeft, Calendar, FileText, Download } from "lucide-react"
@@ -117,6 +119,10 @@ export default function TaxAnalyticsPage() {
                     <div className="grid gap-4 lg:grid-cols-2">
                         <UnclaimedVat />
                         <NoVatPurchases />
+                    </div>
+
+                    <div className="grid gap-4 grid-cols-1">
+                        <TdsReceivable />
                     </div>
 
                 </section>

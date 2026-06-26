@@ -21,7 +21,7 @@ export function TaxAuditTable() {
 
     const exportCSV = () => {
         const headers = ["Period ID,Period,Taxable Base,Rate,Collected,Remitted,Balance,Status"];
-        const rows = sortedData.map(r => 
+        const rows = sortedData.map(r =>
             `${r.id},${r.period},${r.base},${r.rateStr},${r.collected},${r.remitted},${r.balance},${r.status}`
         );
         const csvContent = headers.concat(rows).join("\n");
@@ -57,13 +57,13 @@ export function TaxAuditTable() {
                                 <TableHead className="font-semibold text-slate-600 text-center">Rate</TableHead>
                                 <TableHead className="font-semibold text-slate-600 text-right cursor-pointer hover:bg-slate-100" onClick={toggleSort}>
                                     <div className="flex items-center justify-end gap-1">
-                                        Output VAT
+                                        VAT Collected
                                         <ArrowUpDown className="w-3 h-3" />
                                     </div>
                                 </TableHead>
-                                <TableHead className="font-semibold text-slate-600 text-right">Input VAT</TableHead>
+                                <TableHead className="font-semibold text-slate-600 text-right">VAT Paid</TableHead>
                                 <TableHead className="font-semibold text-slate-600 text-right">Remitted</TableHead>
-                                <TableHead className="font-semibold text-slate-600 text-right">Net Balance</TableHead>
+                                <TableHead className="font-semibold text-slate-600 text-right">Still owed</TableHead>
                                 <TableHead className="font-semibold text-slate-600 text-center">Status</TableHead>
                             </TableRow>
                         </TableHeader>
