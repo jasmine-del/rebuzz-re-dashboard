@@ -36,7 +36,7 @@ export function TaxableExemptSplit() {
                         </ResponsiveContainer>
                         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
                             <span className="text-xs text-slate-500 font-medium">Total Sales</span>
-                            <span className="text-xl font-bold text-slate-800">${(grossRevenue/1000).toFixed(1)}k</span>
+                            <span className="text-xl font-bold text-slate-800">Rs {(grossRevenue/1000).toFixed(0)}k</span>
                         </div>
                     </div>
                     
@@ -52,10 +52,15 @@ export function TaxableExemptSplit() {
                                         </div>
                                         <span className="text-sm font-bold text-slate-900">{pct.toFixed(1)}%</span>
                                     </div>
-                                    <p className="text-xs text-slate-500 ml-5">${item.value.toLocaleString()}</p>
+                                    <p className="text-xs text-slate-500 ml-5">Rs {item.value.toLocaleString()}</p>
                                 </div>
                             )
                         })}
+                        <div className="pt-2 mt-2 border-t border-slate-100">
+                            <p className="text-[11px] text-amber-600 bg-amber-50 p-2 rounded-md font-medium">
+                                Note: There is no 5% tier in Nepal. Goods are either Standard (13%) or Exempt (0%).
+                            </p>
+                        </div>
                     </div>
                 </div>
             </CardContent>

@@ -25,8 +25,8 @@ export function TaxRateBreakdown() {
                         {taxRateBreakdownData.map((tier) => (
                             <TableRow key={tier.tier}>
                                 <TableCell className="font-medium text-sm text-slate-700">{tier.tier}</TableCell>
-                                <TableCell className="text-right text-sm text-slate-500">${tier.base.toLocaleString()}</TableCell>
-                                <TableCell className="text-right font-semibold text-emerald-600">${tier.tax.toLocaleString()}</TableCell>
+                                <TableCell className="text-right text-sm text-slate-500">Rs {tier.base.toLocaleString()}</TableCell>
+                                <TableCell className="text-right font-semibold text-emerald-600">Rs {tier.tax.toLocaleString()}</TableCell>
                                 <TableCell className="text-right">
                                     <div className="flex items-center justify-end gap-2">
                                         <div className="w-16 h-1.5 bg-slate-100 rounded-full overflow-hidden">

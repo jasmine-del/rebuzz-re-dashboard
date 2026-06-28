@@ -21,7 +21,7 @@ export function TaxAuditTable() {
 
     const exportCSV = () => {
         const headers = ["Period ID,Period,Taxable Base,Rate,Collected,Remitted,Balance,Status"];
-        const rows = sortedData.map(r => 
+        const rows = sortedData.map(r =>
             `${r.id},${r.period},${r.base},${r.rateStr},${r.collected},${r.remitted},${r.balance},${r.status}`
         );
         const csvContent = headers.concat(rows).join("\n");
@@ -57,12 +57,13 @@ export function TaxAuditTable() {
                                 <TableHead className="font-semibold text-slate-600 text-center">Rate</TableHead>
                                 <TableHead className="font-semibold text-slate-600 text-right cursor-pointer hover:bg-slate-100" onClick={toggleSort}>
                                     <div className="flex items-center justify-end gap-1">
-                                        Collected
+                                        VAT Collected
                                         <ArrowUpDown className="w-3 h-3" />
                                     </div>
                                 </TableHead>
+                                <TableHead className="font-semibold text-slate-600 text-right">VAT Paid</TableHead>
                                 <TableHead className="font-semibold text-slate-600 text-right">Remitted</TableHead>
-                                <TableHead className="font-semibold text-slate-600 text-right">Balance</TableHead>
+                                <TableHead className="font-semibold text-slate-600 text-right">Still owed</TableHead>
                                 <TableHead className="font-semibold text-slate-600 text-center">Status</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -73,11 +74,12 @@ export function TaxAuditTable() {
                                         <p className="font-medium text-slate-900">{row.period}</p>
                                         <p className="text-xs text-slate-400">{row.id}</p>
                                     </TableCell>
-                                    <TableCell className="text-slate-600">${row.base.toLocaleString()}</TableCell>
+                                    <TableCell className="text-slate-600">Rs {row.base.toLocaleString()}</TableCell>
                                     <TableCell className="text-center text-slate-500 text-sm">{row.rateStr}</TableCell>
-                                    <TableCell className="text-right font-semibold text-slate-900">${row.collected.toLocaleString()}</TableCell>
-                                    <TableCell className="text-right text-emerald-600 font-medium">${row.remitted.toLocaleString()}</TableCell>
-                                    <TableCell className="text-right font-bold text-red-600">${row.balance.toLocaleString()}</TableCell>
+                                    <TableCell className="text-right font-semibold text-slate-900">Rs {row.collected.toLocaleString()}</TableCell>
+                                    <TableCell className="text-right text-slate-600 font-medium">Rs {row.inputVat?.toLocaleString() || "0"}</TableCell>
+                                    <TableCell className="text-right text-emerald-600 font-medium">Rs {row.remitted.toLocaleString()}</TableCell>
+                                    <TableCell className="text-right font-bold text-red-600">Rs {row.balance.toLocaleString()}</TableCell>
                                     <TableCell className="text-center">
                                         <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${row.status === 'Filed' ? 'bg-slate-100 text-slate-600' : 'bg-amber-100 text-amber-800'}`}>
                                             {row.status}

@@ -17,17 +17,16 @@ export function TaxCollectedRemitted() {
                         <ComposedChart data={collectedRemittedTrend} margin={{ top: 20, right: 20, left: 0, bottom: 5 }}>
                             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
                             <XAxis dataKey="month" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} />
-                            <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
+                            <YAxis stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false} tickFormatter={(v) => `Rs ${(v / 1000).toFixed(0)}k`} />
                             
                             <Tooltip
                                 contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                formatter={(value: any, name: any) => [`$${value.toLocaleString()}`, name]}
+                                formatter={(value: any, name: any) => [`Rs ${value.toLocaleString()}`, name]}
                             />
                             <Legend />
 
                             <Bar dataKey="collected" name="Tax Collected" fill="#3b82f6" radius={[4, 4, 0, 0]} barSize={40} />
                             <Line type="monotone" dataKey="remitted" name="Remitted / Paid" stroke="#10b981" strokeWidth={3} dot={{ r: 4 }} />
-                            <Line type="step" dataKey="outstanding" name="Outstanding Balance" stroke="#f43f5e" strokeDasharray="5 5" strokeWidth={2} dot={false} />
                         </ComposedChart>
                     </ResponsiveContainer>
                 </div>

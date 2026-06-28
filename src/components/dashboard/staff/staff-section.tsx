@@ -14,7 +14,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Star, Clock, ShoppingCart, DollarSign, Users2, Lightbulb, ArrowLeft, TrendingUp, Award, AlertCircle } from "lucide-react"
+import { Star, Clock, ShoppingCart, DollarSign, Users2, Lightbulb, ArrowLeft, TrendingUp, Award, AlertCircle, Receipt, Banknote, CalendarDays, ArrowDownRight, ArrowUpRight } from "lucide-react"
 import { staffData, shiftData, staffHourlyOrders } from "@/lib/mock-data"
 
 const SHIFT_COLORS: Record<string, string> = {
@@ -30,6 +30,11 @@ const STAFF_DETAILS: Record<string, {
     insights: string[]
     refunds: number
     upsells: number
+    shifts: { day: string; start: string; end: string; hours: number }[]
+    transactions: number
+    totalPayIn: number   // Revenue collected during their shifts (Rs)
+    totalPayOut: number  // Staff salary / pay this period (Rs)
+    hourlyRate: number   // Rs per hour
 }> = {
     "Emma Wilson": {
         weeklyOrders: [
@@ -45,7 +50,15 @@ const STAFF_DETAILS: Record<string, {
             "Strong upsell rate on pastries with coffee orders",
             "Zero refunds in the past 7 days"
         ],
-        refunds: 0, upsells: 34
+        refunds: 0, upsells: 34,
+        shifts: [
+            { day: "Mon", start: "7:00 AM", end: "1:00 PM", hours: 6 },
+            { day: "Tue", start: "7:00 AM", end: "1:00 PM", hours: 6 },
+            { day: "Wed", start: "7:00 AM", end: "1:00 PM", hours: 6 },
+            { day: "Thu", start: "7:00 AM", end: "1:00 PM", hours: 6 },
+            { day: "Fri", start: "7:00 AM", end: "2:00 PM", hours: 7 },
+        ],
+        transactions: 310, totalPayIn: 5960, totalPayOut: 18200, hourlyRate: 450
     },
     "Liam Davis": {
         weeklyOrders: [
@@ -61,7 +74,15 @@ const STAFF_DETAILS: Record<string, {
             "Best at handling complex custom orders without errors",
             "Slightly slower during high-traffic windows — consider pairing with a runner"
         ],
-        refunds: 1, upsells: 28
+        refunds: 1, upsells: 28,
+        shifts: [
+            { day: "Mon", start: "7:00 AM", end: "1:00 PM", hours: 6 },
+            { day: "Tue", start: "7:00 AM", end: "1:00 PM", hours: 6 },
+            { day: "Thu", start: "7:00 AM", end: "1:00 PM", hours: 6 },
+            { day: "Sat", start: "7:00 AM", end: "2:00 PM", hours: 7 },
+            { day: "Sun", start: "8:00 AM", end: "1:00 PM", hours: 5 },
+        ],
+        transactions: 282, totalPayIn: 5100, totalPayOut: 15500, hourlyRate: 420
     },
     "Sophia Brown": {
         weeklyOrders: [
@@ -77,7 +98,15 @@ const STAFF_DETAILS: Record<string, {
             "Has been successfully pushing the Matcha Latte — rare among the team",
             "2 refunds this week, both during the busy 4 PM window — may need support then"
         ],
-        refunds: 2, upsells: 22
+        refunds: 2, upsells: 22,
+        shifts: [
+            { day: "Mon", start: "1:00 PM", end: "9:00 PM", hours: 8 },
+            { day: "Tue", start: "1:00 PM", end: "9:00 PM", hours: 8 },
+            { day: "Wed", start: "1:00 PM", end: "9:00 PM", hours: 8 },
+            { day: "Fri", start: "1:00 PM", end: "9:00 PM", hours: 8 },
+            { day: "Sat", start: "1:00 PM", end: "9:00 PM", hours: 8 },
+        ],
+        transactions: 271, totalPayIn: 4680, totalPayOut: 14400, hourlyRate: 360
     },
     "James Taylor": {
         weeklyOrders: [
@@ -93,7 +122,15 @@ const STAFF_DETAILS: Record<string, {
             "Average fulfillment time is 5.8m — mentorship from Emma is recommended",
             "3 refunds this week — review order accuracy during rush hours"
         ],
-        refunds: 3, upsells: 12
+        refunds: 3, upsells: 12,
+        shifts: [
+            { day: "Tue", start: "1:00 PM", end: "8:00 PM", hours: 7 },
+            { day: "Wed", start: "1:00 PM", end: "8:00 PM", hours: 7 },
+            { day: "Thu", start: "1:00 PM", end: "8:00 PM", hours: 7 },
+            { day: "Sat", start: "2:00 PM", end: "9:00 PM", hours: 7 },
+            { day: "Sun", start: "2:00 PM", end: "9:00 PM", hours: 7 },
+        ],
+        transactions: 222, totalPayIn: 4020, totalPayOut: 12600, hourlyRate: 360
     },
     "Aisha Patel": {
         weeklyOrders: [
@@ -109,7 +146,16 @@ const STAFF_DETAILS: Record<string, {
             "Handles peak rush (10–11 AM) almost single-handedly, processing 55+ orders/hour",
             "Excellent shift lead skills — team errors drop significantly when she's on the floor"
         ],
-        refunds: 0, upsells: 45
+        refunds: 0, upsells: 45,
+        shifts: [
+            { day: "Mon", start: "7:00 AM", end: "2:00 PM", hours: 7 },
+            { day: "Tue", start: "7:00 AM", end: "2:00 PM", hours: 7 },
+            { day: "Wed", start: "7:00 AM", end: "2:00 PM", hours: 7 },
+            { day: "Thu", start: "7:00 AM", end: "2:00 PM", hours: 7 },
+            { day: "Sat", start: "7:00 AM", end: "3:00 PM", hours: 8 },
+            { day: "Sun", start: "7:00 AM", end: "1:00 PM", hours: 6 },
+        ],
+        transactions: 418, totalPayIn: 6240, totalPayOut: 22000, hourlyRate: 520
     }
 }
 
@@ -125,6 +171,9 @@ function StaffDetailView({ staff, color, onBack }: { staff: typeof staffData[0];
         { metric: "Accuracy", value: Math.max(50, 100 - details.refunds * 15) },
         { metric: "Upsells", value: Math.round((details.upsells / 45) * 100) },
     ]
+
+    const totalShiftHours = details.shifts.reduce((sum, s) => sum + s.hours, 0)
+    const payrollCost = totalShiftHours * details.hourlyRate
 
     return (
         <div className="space-y-6 animate-in fade-in duration-300">
@@ -150,10 +199,10 @@ function StaffDetailView({ staff, color, onBack }: { staff: typeof staffData[0];
                         </div>
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                             {[
-                                { label: "Orders", value: staff.orders, icon: <ShoppingCart className="h-3.5 w-3.5" /> },
-                                { label: "Avg Time", value: staff.avgTime, icon: <Clock className="h-3.5 w-3.5" /> },
+                                { label: "Bills/Transactions", value: details.transactions, icon: <Receipt className="h-3.5 w-3.5" /> },
+                                { label: "Avg Fulfillment", value: staff.avgTime, icon: <Clock className="h-3.5 w-3.5" /> },
                                 { label: "Rating", value: `${staff.feedback}★`, icon: <Star className="h-3.5 w-3.5" /> },
-                                { label: "Revenue", value: `$${staff.revenue.toLocaleString()}`, icon: <DollarSign className="h-3.5 w-3.5" /> },
+                                { label: "Total Pay-In", value: `Rs ${(details.totalPayIn).toLocaleString()}`, icon: <ArrowUpRight className="h-3.5 w-3.5 text-emerald-500" /> },
                             ].map(stat => (
                                 <div key={stat.label} className="flex flex-col items-center p-3 rounded-xl bg-slate-50 border border-slate-100">
                                     <div className="flex items-center gap-1 text-slate-400 mb-1">{stat.icon}<span className="text-[10px] uppercase">{stat.label}</span></div>
@@ -164,6 +213,54 @@ function StaffDetailView({ staff, color, onBack }: { staff: typeof staffData[0];
                     </div>
                 </CardContent>
             </Card>
+
+            {/* Pay In / Pay Out Summary */}
+            <div className="grid gap-4 sm:grid-cols-3">
+                <Card className="shadow-sm border-emerald-200 bg-gradient-to-br from-emerald-50 to-white">
+                    <CardContent className="pt-5">
+                        <div className="flex items-center gap-3">
+                            <div className="p-2.5 rounded-xl bg-emerald-100">
+                                <ArrowUpRight className="h-5 w-5 text-emerald-600" />
+                            </div>
+                            <div>
+                                <p className="text-xs text-slate-500 font-medium uppercase tracking-wide">Total Pay-In (Revenue)</p>
+                                <p className="text-2xl font-bold text-emerald-700">Rs {details.totalPayIn.toLocaleString()}</p>
+                                <p className="text-[10px] text-slate-400 mt-0.5">Revenue generated during their shifts</p>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <Card className="shadow-sm border-red-200 bg-gradient-to-br from-red-50 to-white">
+                    <CardContent className="pt-5">
+                        <div className="flex items-center gap-3">
+                            <div className="p-2.5 rounded-xl bg-red-100">
+                                <ArrowDownRight className="h-5 w-5 text-red-500" />
+                            </div>
+                            <div>
+                                <p className="text-xs text-slate-500 font-medium uppercase tracking-wide">Total Pay-Out (Salary)</p>
+                                <p className="text-2xl font-bold text-red-600">Rs {details.totalPayOut.toLocaleString()}</p>
+                                <p className="text-[10px] text-slate-400 mt-0.5">Monthly salary expense</p>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <Card className="shadow-sm border-blue-200 bg-gradient-to-br from-blue-50 to-white">
+                    <CardContent className="pt-5">
+                        <div className="flex items-center gap-3">
+                            <div className="p-2.5 rounded-xl bg-blue-100">
+                                <Banknote className="h-5 w-5 text-blue-600" />
+                            </div>
+                            <div>
+                                <p className="text-xs text-slate-500 font-medium uppercase tracking-wide">Revenue-to-Cost Ratio</p>
+                                <p className="text-2xl font-bold text-blue-700">{(details.totalPayIn / details.totalPayOut * 100).toFixed(0)}%</p>
+                                <p className="text-[10px] text-slate-400 mt-0.5">Pay-in as % of pay-out</p>
+                            </div>
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
 
             <div className="grid gap-4 lg:grid-cols-2">
                 {/* Weekly Order Trend */}
@@ -200,6 +297,31 @@ function StaffDetailView({ staff, color, onBack }: { staff: typeof staffData[0];
                     </CardContent>
                 </Card>
             </div>
+
+            {/* Shift Schedule */}
+            <Card className="shadow-sm">
+                <CardHeader>
+                    <CardTitle className="text-base flex items-center gap-2">
+                        <CalendarDays className="h-4 w-4" style={{ color }} />
+                        Shift Schedule This Week
+                    </CardTitle>
+                    <CardDescription>{details.shifts.length} shifts · {totalShiftHours} total hours · Rs {details.hourlyRate}/hr</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                        {details.shifts.map((shift, i) => (
+                            <div key={i} className="rounded-xl border p-3 bg-slate-50 text-center hover:shadow-sm transition-all" style={{ borderColor: `${color}40` }}>
+                                <p className="text-xs font-bold text-slate-500 uppercase tracking-wide">{shift.day}</p>
+                                <p className="text-sm font-semibold text-slate-800 mt-1">{shift.start}</p>
+                                <p className="text-[10px] text-slate-400">to {shift.end}</p>
+                                <div className="mt-2 px-2 py-1 rounded-full text-[10px] font-semibold" style={{ backgroundColor: `${color}20`, color }}>
+                                    {shift.hours}h
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </CardContent>
+            </Card>
 
             {/* Top Items + Insights */}
             <div className="grid gap-4 lg:grid-cols-2">
@@ -246,6 +368,10 @@ function StaffDetailView({ staff, color, onBack }: { staff: typeof staffData[0];
                             <div className="flex-1 p-3 rounded-lg bg-white border border-slate-100 text-center">
                                 <div className="text-xl font-bold text-emerald-600">{details.upsells}</div>
                                 <div className="text-[10px] text-slate-400 uppercase">Upsells</div>
+                            </div>
+                            <div className="flex-1 p-3 rounded-lg bg-white border border-slate-100 text-center">
+                                <div className="text-xl font-bold text-blue-600">{details.transactions}</div>
+                                <div className="text-[10px] text-slate-400 uppercase">Bills</div>
                             </div>
                         </div>
                     </CardContent>

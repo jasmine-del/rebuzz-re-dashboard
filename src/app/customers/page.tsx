@@ -9,7 +9,7 @@ export default function CustomersPage() {
         <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in duration-500">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div>
-                    <h2 className="text-3xl font-bold tracking-tight text-slate-900">Customer Analytics</h2>
+                    <h2 className="text-3xl font-bold tracking-tight text-slate-900">Customers</h2>
                     <p className="text-slate-500">Insights into customer behavior and retention.</p>
                 </div>
                 <div className="flex items-center space-x-2">

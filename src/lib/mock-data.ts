@@ -597,3 +597,43 @@ export const phantomRevenueData = {
         ],
     },
 } as const;
+
+export const paymentMethods = [
+    { name: "Esewa", value: 35 },
+    { name: "Khalti", value: 15 },
+    { name: "QR", value: 25 },
+    { name: "Cash", value: 25 }
+];
+export const lowStockAlerts = [
+    { id: 1, name: "Coffee Beans (Arabica)", remaining: "2 kg", status: "critical" },
+    { id: 2, name: "Milk (Full Cream)", remaining: "5 L", status: "warning" },
+    { id: 3, name: "Sugar Packets", remaining: "100 pcs", status: "warning" }
+];
+
+export const timeWiseProductSales = [
+    { time: "Morning (6am-11am)", product: "Classic Latte", volume: 120, revenue: 600 },
+    { time: "Lunch (11am-2pm)", product: "Avocado Toast", volume: 85, revenue: 680 },
+    { time: "Afternoon (2pm-5pm)", product: "Iced Caramel Macchiato", volume: 95, revenue: 570 },
+    { time: "Evening (5pm-9pm)", product: "Matcha Cake", volume: 40, revenue: 320 }
+];
+
+export const cashFlowTrend = [
+    { month: "Jan", inflow: 45000, outflow: 38000 },
+    { month: "Feb", inflow: 48000, outflow: 41000 },
+    { month: "Mar", inflow: 52000, outflow: 42000 },
+    { month: "Apr", inflow: 56000, outflow: 46000 },
+    { month: "May", inflow: 60000, outflow: 48000 },
+    { month: "Jun", inflow: 65000, outflow: 50000 }
+];
+export const purchaseReturns = { totalCount: 24, totalValue: 1250, percentOfPurchases: 1.5 };
+
+export const customerStatus = [
+    { name: "Active", value: 1200 },
+    { name: "Inactive", value: 450 },
+    { name: "Churned", value: 150 }
+];
+export const referralTracking = [
+    { id: "REF-001", referrer: "Alice Smith", referred: "John Doe", status: "completed", reward: "$10 Credit" },
+    { id: "REF-002", referrer: "Bob Jones", referred: "Sarah Connor", status: "pending", reward: "Free Coffee" }
+];
+export const customerKPIs = { newThisMonth: 145, returningRate: "68%", ltv: "$450" };

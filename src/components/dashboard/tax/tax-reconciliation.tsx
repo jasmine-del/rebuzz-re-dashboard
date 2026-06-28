@@ -1,15 +1,13 @@
 "use client"
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { totalTaxCollected, totalTaxRemitted, taxOnRefundsData, outstandingTaxLiability } from "./data"
+import { totalTaxCollected, totalTaxRemitted, taxOnRefundsData, outstandingTaxLiability, inputVat, vatRefunds } from "./data"
 import { AlertTriangle, CheckCircle2 } from "lucide-react"
 
 export function TaxReconciliation() {
-    // Collected - Refunded - Remitted = Balance
-    const calculatedBalance = totalTaxCollected - taxOnRefundsData.taxReversed - totalTaxRemitted;
+    // Collected - Input VAT - Refunded - Remitted = Balance
+    const calculatedBalance = totalTaxCollected - inputVat - vatRefunds - totalTaxRemitted;
     // We compare this against the theoretical outstanding liability to check for mismatches.
-    // In our mock data, outstandingTaxLiability = collected - remitted. It doesn't subtract reversed tax.
-    // So there IS a mismatch which we want to demonstrate.
     const mismatchAmount = Math.abs(calculatedBalance - outstandingTaxLiability);
     const hasMismatch = mismatchAmount > 0;
 
@@ -22,22 +20,27 @@ export function TaxReconciliation() {
                 <div className="flex flex-wrap md:flex-nowrap items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
                     <div className="text-center flex-1">
                         <p className="text-xs font-semibold text-slate-500 mb-1 uppercase">Collected</p>
-                        <p className="text-lg font-bold text-slate-900">${totalTaxCollected.toLocaleString()}</p>
+                        <p className="text-lg font-bold text-slate-900">Rs {totalTaxCollected.toLocaleString()}</p>
                     </div>
                     <span className="text-slate-300 font-bold text-xl">−</span>
                     <div className="text-center flex-1">
-                        <p className="text-xs font-semibold text-slate-500 mb-1 uppercase">Reversed</p>
-                        <p className="text-lg font-bold text-slate-900">${taxOnRefundsData.taxReversed.toFixed(2)}</p>
+                        <p className="text-xs font-semibold text-slate-500 mb-1 uppercase">VAT paid</p>
+                        <p className="text-lg font-bold text-slate-900">Rs {inputVat.toLocaleString()}</p>
+                    </div>
+                    <span className="text-slate-300 font-bold text-xl">−</span>
+                    <div className="text-center flex-1">
+                        <p className="text-xs font-semibold text-slate-500 mb-1 uppercase">Refunds</p>
+                        <p className="text-lg font-bold text-slate-900">Rs {vatRefunds.toFixed(2)}</p>
                     </div>
                     <span className="text-slate-300 font-bold text-xl">−</span>
                     <div className="text-center flex-1">
                         <p className="text-xs font-semibold text-slate-500 mb-1 uppercase">Remitted</p>
-                        <p className="text-lg font-bold text-slate-900">${totalTaxRemitted.toLocaleString()}</p>
+                        <p className="text-lg font-bold text-slate-900">Rs {totalTaxRemitted.toLocaleString()}</p>
                     </div>
                     <span className="text-slate-300 font-bold text-xl">=</span>
                     <div className="text-center flex-1 p-2 rounded-lg bg-white border border-slate-200 shadow-sm">
-                        <p className="text-xs font-semibold text-slate-500 mb-1 uppercase">True Balance</p>
-                        <p className="text-xl font-extrabold text-blue-600">${calculatedBalance.toFixed(2)}</p>
+                        <p className="text-xs font-semibold text-slate-500 mb-1 uppercase">Still owed</p>
+                        <p className="text-xl font-extrabold text-blue-600">Rs {calculatedBalance.toFixed(2)}</p>
                     </div>
                 </div>
 
@@ -47,7 +50,7 @@ export function TaxReconciliation() {
                         <div>
                             <p className="text-sm font-semibold text-amber-800">Reconciliation Mismatch Detected</p>
                             <p className="text-xs text-amber-700 mt-1">
-                                The computed balance differs from the stated liability by <strong className="font-bold">${mismatchAmount.toFixed(2)}</strong>. This is likely due to unprocessed refund tax credits. Please review audit logs.
+                                The computed balance differs from the stated liability by <strong className="font-bold">Rs {mismatchAmount.toFixed(2)}</strong>. This is likely due to unprocessed refund tax credits. Please review audit logs.
                             </p>
                         </div>
                     </div>

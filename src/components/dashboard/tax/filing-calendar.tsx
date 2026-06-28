@@ -9,10 +9,17 @@ export function FilingCalendar() {
     return (
         <Card className="shadow-sm">
             <CardHeader>
-                <CardTitle>Upcoming Filings</CardTitle>
-                <CardDescription>Tax filing and payment calendar</CardDescription>
+                <CardTitle>Filing Calendar</CardTitle>
+                <CardDescription>Tax filing and payment calendar with BS dates</CardDescription>
             </CardHeader>
             <CardContent>
+                <div className="mb-4 bg-amber-50 border border-amber-200 rounded-lg p-3 flex items-start gap-3">
+                    <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                    <div>
+                        <h4 className="text-sm font-semibold text-amber-800">1 Filing Upcoming</h4>
+                        <p className="text-xs text-amber-700 mt-1">Magh 2082 VAT return is due on 25 Falgun 2082. File before the deadline to avoid a late fee of Rs 1,000 or 0.05% per day.</p>
+                    </div>
+                </div>
                 <div className="space-y-4">
                     {filingCalendarData.map((item, idx) => {
                         const isPending = item.status === "Pending";
@@ -42,7 +49,7 @@ export function FilingCalendar() {
                                             Due: {item.dueDate}
                                         </span>
                                         <span className="font-medium text-slate-700">
-                                            Est: ${item.amount.toLocaleString()}
+                                            Est: Rs {item.amount.toLocaleString()}
                                         </span>
                                     </div>
                                 </div>
