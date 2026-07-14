@@ -383,7 +383,6 @@ function StaffDetailView({ staff, color, onBack }: { staff: typeof staffData[0];
 
 export function StaffSection() {
     const [selectedStaff, setSelectedStaff] = useState<string | null>(null)
-    const topStaff = [...staffData].sort((a, b) => b.orders - a.orders)[0]
     const selected = selectedStaff ? staffData.find(s => s.name === selectedStaff) : null
     const selectedColor = selected ? STAFF_COLORS[staffData.indexOf(selected)] : "#3b82f6"
 
@@ -531,31 +530,6 @@ export function StaffSection() {
                 </Card>
             </div>
 
-            {/* ── Recommendations ── */}
-            <Card className="shadow-sm bg-amber-50/30 border-amber-100">
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2 text-amber-900">
-                        <Lightbulb className="h-5 w-5 text-amber-500" /> Staffing Recommendations
-                    </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                    <div className="p-4 rounded-xl bg-white border border-amber-100">
-                        <p className="text-sm text-slate-700 leading-relaxed">
-                            <strong className="text-slate-900">Peak Overload (10am – 11am):</strong> {topStaff.name} handles 55 orders/hour alone during this window. Consider adding 1 additional staff member during this period.
-                        </p>
-                    </div>
-                    <div className="p-4 rounded-xl bg-white border border-amber-100">
-                        <p className="text-sm text-slate-700 leading-relaxed">
-                            <strong className="text-slate-900">Evening surge (6pm – 7pm):</strong> Evening team hit 42 orders/hour with only 2 staff. Recommend rotating a morning barista to cover this window.
-                        </p>
-                    </div>
-                    <div className="p-4 rounded-xl bg-white border border-amber-100">
-                        <p className="text-sm text-slate-700 leading-relaxed">
-                            <strong className="text-slate-900">Top Performer:</strong> {topStaff.name} leads with {topStaff.orders} orders at a {topStaff.avgTime} avg fulfillment time and a {topStaff.feedback} rating. Consider a mentoring program.
-                        </p>
-                    </div>
-                </CardContent>
-            </Card>
         </div>
     )
 }

@@ -35,6 +35,8 @@ export interface OfferState {
   promoCustom: string
   uses: 'unlimited' | 'once' | 'custom' | ''
   scope: 'all' | 'category' | 'items' | null
+  category: string
+  items: string[]
   segment: string | null
   triggers: string[]
   cal: string // wait, calendar tabs "All" / "Nepali BS"
@@ -55,6 +57,8 @@ export const INITIAL_STATE: OfferState = {
   promoCustom: '',
   uses: '',
   scope: null,
+  category: '',
+  items: [],
   segment: null,
   triggers: [],
   cal: 'all',
@@ -158,7 +162,10 @@ export function isSectionComplete(id: SectionId, state: OfferState): boolean {
       if (state.offer && NEEDS_VALUE.includes(state.offer) && !state.value) return false
       return true
     case 'product':
-      return !!state.scope
+      if (!state.scope) return false
+      if (state.scope === 'items' && state.items.length === 0) return false
+      if (state.scope === 'category' && !state.category) return false
+      return true
     case 'audience':
       return !!state.segment || state.triggers.length > 0
     case 'schedule':
@@ -192,8 +199,8 @@ export function sectionSummary(id: SectionId, state: OfferState): string | null 
     }
     case 'product':
       if (state.scope === 'all') return 'All items'
-      if (state.scope === 'category') return 'Specific category'
-      if (state.scope === 'items') return 'Specific items'
+      if (state.scope === 'category') return state.category || 'Specific category'
+      if (state.scope === 'items') return `${state.items.length} item${state.items.length === 1 ? '' : 's'} selected`
       return null
     case 'audience': {
       if (state.segment) {

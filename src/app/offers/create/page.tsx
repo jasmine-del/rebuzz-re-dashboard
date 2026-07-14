@@ -25,17 +25,14 @@ export default function CreateOfferPage() {
   }
 
   const handleSelectTemplate = (template: Partial<OfferState>) => {
-    setState((prev) => ({ ...prev, ...template }))
+    // Start each template from a clean base so unrelated fields (e.g. a festival
+    // from a previous "Festival offer") never carry over to the next offer type.
+    const newState = { ...INITIAL_STATE, ...template }
+    setState(newState)
     // Find first incomplete section
     const sections: SectionId[] = ['offer', 'basic', 'product', 'audience', 'schedule', 'channels']
-    // calculate completion over new state
-    const newState = { ...state, ...template }
     const firstIncomplete = sections.find(s => !isSectionComplete(s, newState))
-    if (firstIncomplete) {
-      setOpenSection(firstIncomplete)
-    } else {
-      setOpenSection("") // all complete
-    }
+    setOpenSection(firstIncomplete ?? "")
   }
 
   return (

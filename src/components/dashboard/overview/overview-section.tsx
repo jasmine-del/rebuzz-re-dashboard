@@ -224,7 +224,7 @@ export function OverviewSection() {
                                     <Tooltip
                                         cursor={{ fill: "#f1f5f9" }}
                                         contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                        formatter={(v: number | undefined) => [`$${(v ?? 0).toLocaleString()}`, "Sales"]}
+                                        formatter={(v: unknown) => [`$${Number(v ?? 0).toLocaleString()}`, "Sales"]}
                                     />
                                     <Bar dataKey="sales" fill="#3b82f6" radius={[6, 6, 0, 0]} />
                                 </BarChart>
@@ -338,7 +338,7 @@ export function OverviewSection() {
                                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                                 <Tooltip
                                     contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                    formatter={(v: number | undefined) => [`$${v ?? 0}`, "Revenue"]}
+                                    formatter={(v: unknown) => [`$${Number(v ?? 0)}`, "Revenue"]}
                                 />
                                 <Area type="monotone" dataKey="sales" stroke="#8b5cf6" strokeWidth={2.5}
                                     fill="url(#colorSales)" dot={{ r: 3, fill: "#8b5cf6" }} />

@@ -65,7 +65,7 @@ export function ExpenseOverview() {
                                         ))}
                                     </Pie>
                                     <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                        formatter={(v: number | undefined) => [`$${(v ?? 0).toLocaleString()}`]} />
+                                        formatter={(v: unknown) => [`$${Number(v ?? 0).toLocaleString()}`]} />
                                 </PieChart>
                             </ResponsiveContainer>
                         </div>
@@ -148,7 +148,7 @@ export function ExpenseOverview() {
                                     tickFormatter={(v: number) => `$${(v / 1000).toFixed(0)}k`} />
                                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                                 <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                    formatter={(v: number | undefined) => [`$${(v ?? 0).toLocaleString()}`]} />
+                                    formatter={(v: unknown) => [`$${Number(v ?? 0).toLocaleString()}`]} />
                                 <Legend />
                                 <Line type="monotone" dataKey="inflow" name="Cash Inflow" stroke="#10b981" strokeWidth={3} dot={{ r: 4, fill: "#10b981" }} />
                                 <Line type="monotone" dataKey="outflow" name="Cash Outflow" stroke="#ef4444" strokeWidth={3} dot={{ r: 4, fill: "#ef4444" }} />
@@ -173,7 +173,7 @@ export function ExpenseOverview() {
                                     tickFormatter={(v: number) => `$${(v / 1000).toFixed(0)}k`} />
                                 <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                                 <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                    formatter={(v: number | undefined) => [`$${(v ?? 0).toLocaleString()}`]} />
+                                    formatter={(v: unknown) => [`$${Number(v ?? 0).toLocaleString()}`]} />
                                 <Legend />
                                 <Bar dataKey="labor" name="Labor" fill="#3b82f6" stackId="a" />
                                 <Bar dataKey="cogs" name="COGS" fill="#8b5cf6" stackId="a" />

@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { AlertTriangle, CheckCircle2, Info, TrendingUp, CalendarDays, Target, ArrowDownRight, ArrowUpRight, TrendingDown, ArrowRight, CloudRain, CloudSun, MapPin, Sparkles, Calendar, Search } from "lucide-react"
+import { TrendingUp, CalendarDays, Target, ArrowDownRight, ArrowUpRight, TrendingDown, ArrowRight, CloudRain, CloudSun, MapPin, Sparkles, Calendar, Search } from "lucide-react"
 import { salesData, timeWiseProductSales } from "@/lib/mock-data"
 import { Input } from "@/components/ui/input"
 
@@ -563,29 +563,6 @@ export function SalesPerformanceSection() {
                 </Card>
             </div>
 
-            {/* ── Recommendations ── */}
-            <Card className="shadow-sm">
-                <CardHeader>
-                    <CardTitle>Recommendations & Alerts</CardTitle>
-                    <CardDescription>Auto-generated insights from sales performance analysis</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-3">
-                    {salesData.recommendations.map((rec, i) => (
-                        <div key={i} className={`flex items-start gap-3 p-4 rounded-xl border ${rec.type === "warning" ? "bg-amber-50/60 border-amber-100" :
-                            rec.type === "success" ? "bg-emerald-50/60 border-emerald-100" :
-                                "bg-blue-50/60 border-blue-100"
-                            }`}>
-                            {rec.type === "warning"
-                                ? <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
-                                : rec.type === "success"
-                                    ? <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
-                                    : <Info className="h-4 w-4 text-blue-500 shrink-0 mt-0.5" />
-                            }
-                            <p className="text-sm text-slate-700 leading-relaxed">{rec.message}</p>
-                        </div>
-                    ))}
-                </CardContent>
-            </Card>
         </div>
     )
 }

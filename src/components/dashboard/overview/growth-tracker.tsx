@@ -85,7 +85,7 @@ export function GrowthTracker() {
                                         tickFormatter={(v: number) => `$${(v / 1000).toFixed(0)}k`} />
                                     <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                                     <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                        formatter={(v: number | undefined) => [`$${(v ?? 0).toLocaleString()}`]} />
+                                        formatter={(v: unknown) => [`$${Number(v ?? 0).toLocaleString()}`]} />
                                     <Legend />
                                     <Area type="monotone" dataKey="target" name="Target" stroke="#cbd5e1"
                                         strokeWidth={2} strokeDasharray="5 3" fill="url(#gTarget)" dot={false} />
@@ -111,7 +111,7 @@ export function GrowthTracker() {
                                         tickFormatter={(v: number) => `$${(v / 1000).toFixed(0)}k`} />
                                     <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" />
                                     <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)" }}
-                                        formatter={(v: number | undefined) => [`$${(v ?? 0).toLocaleString()}`]} />
+                                        formatter={(v: unknown) => [`$${Number(v ?? 0).toLocaleString()}`]} />
                                     <Legend />
                                     <Bar dataKey="lastYear" name="Last Year" fill="#e2e8f0" radius={[4, 4, 0, 0]} />
                                     <Bar dataKey="thisYear" name="This Year" fill="#3b82f6" radius={[4, 4, 0, 0]} />

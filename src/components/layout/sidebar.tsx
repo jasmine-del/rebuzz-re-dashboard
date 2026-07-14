@@ -18,7 +18,8 @@ import {
   Landmark,
   FileText,
   Receipt,
-  ScanLine
+  ScanLine,
+  Brain
 } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -44,6 +45,8 @@ export function Sidebar() {
         { name: "Income vs expense", href: "/profit", icon: BarChart3 },
         { name: "Tax analytics", href: "/tax-analytics", icon: Landmark },
         { name: "Inventory", href: "/inventory", icon: Package },
+        { name: "AI Insights", href: "/ai-insights", icon: Brain },
+        { name: "Live Tables", href: "/tables", icon: LayoutDashboard },
         { name: "Staff", href: "/staff", icon: Users2 },
         { name: "Customers", href: "/customers", icon: Users },
       ]

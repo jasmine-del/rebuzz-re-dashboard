@@ -1,7 +1,7 @@
 import React from "react"
 import { Eye, CheckCircle2, Circle, PartyPopper, UserMinus, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { OfferState, SectionId, isSectionComplete, estimateCost, currentCode, TEMPLATES, SEGMENTS, OFFER_TYPES } from "@/lib/offerBuilder"
+import { OfferState, SectionId, isSectionComplete, currentCode, TEMPLATES, SEGMENTS, OFFER_TYPES } from "@/lib/offerBuilder"
 
 interface Props {
   state: OfferState
@@ -22,7 +22,6 @@ export function Sidebar({ state, updateState, openSection, setOpenSection }: Pro
 
   const completedCount = sections.filter(s => isSectionComplete(s.id, state)).length
   const code = currentCode(state)
-  const estCost = estimateCost(state)
 
   const activeSegment = SEGMENTS.find(s => s.id === state.segment)
   const targetCount = activeSegment ? activeSegment.count : (state.triggers.length > 0 ? 'Auto' : 0)
@@ -87,28 +86,15 @@ export function Sidebar({ state, updateState, openSection, setOpenSection }: Pro
                 </div>
               </div>
 
-              <div className="w-full bg-slate-900 text-white rounded-xl py-3 font-medium text-sm flex flex-col cursor-default">
-                <span>Claim Offer</span>
+              <div
+                aria-hidden="true"
+                className="w-full rounded-xl py-3 px-4 text-center text-white text-sm font-semibold bg-gradient-to-r from-[#2F6BED] to-indigo-600 shadow-md shadow-blue-500/20 select-none pointer-events-none"
+              >
+                Claim Offer
               </div>
-              <p className="text-[10px] text-slate-400 mt-2">preview only — not a button</p>
             </div>
           </div>
         </div>
-      </div>
-
-      {/* 2. Estimated Cost */}
-      <div className="bg-white rounded-2xl p-5 shadow-sm border border-slate-200">
-        <h3 className="text-sm font-semibold text-slate-800 mb-1">Estimated campaign cost</h3>
-        {(!state.offer || (!state.segment && state.triggers.length === 0)) ? (
-          <p className="text-sm text-slate-500 italic mt-2">Pick an offer & audience to estimate cost.</p>
-        ) : (
-          <div className="mt-2">
-            <div className="text-2xl font-bold text-slate-900">≈ Rs {estCost.toLocaleString()}</div>
-            <p className="text-[11px] text-slate-500 mt-1 leading-snug">
-              if 1 in 10 of your {targetCount.toLocaleString()} targeted customers redeems · assumes ~Rs 400 avg order
-            </p>
-          </div>
-        )}
       </div>
 
       {/* 3. Setup Checklist */}
