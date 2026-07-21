@@ -171,8 +171,19 @@ export default function CreateOfferPage() {
           >
             <CustomerPreview form={form} />
           </div>
+
+          {/* Right Column (Sidebar) */}
+          <aside className="w-full lg:sticky lg:top-[90px]">
+            <Sidebar 
+              state={state} 
+              updateState={updateState} 
+              openSection={openSection} 
+              setOpenSection={setOpenSection} 
+            />
+          </aside>
+
         </div>
-      </div>
+      </main>
     </div>
   )
 }
