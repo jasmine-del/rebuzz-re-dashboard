@@ -2,6 +2,7 @@ import React, { useState } from "react"
 import { OfferState } from "@/lib/offerBuilder"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { CalendarHeart } from "lucide-react"
 
 interface Props {
   state: OfferState
@@ -9,14 +10,14 @@ interface Props {
 }
 
 const FESTIVALS = [
-  { id: 'Dashain', emoji: '🪁', label: 'Dashain' },
-  { id: 'Tihar', emoji: '🪔', label: 'Tihar' },
-  { id: 'Teej', emoji: '💃', label: 'Teej' },
-  { id: 'New Year BS', emoji: '🇳🇵', label: 'New Year BS' },
-  { id: 'Holi', emoji: '🎨', label: 'Holi' },
-  { id: 'Eid', emoji: '🌙', label: 'Eid' },
-  { id: 'Christmas', emoji: '🎄', label: 'Christmas' },
-  { id: 'Valentines', emoji: '❤️', label: "Valentine's" },
+  { id: 'Dashain', label: 'Dashain' },
+  { id: 'Tihar', label: 'Tihar' },
+  { id: 'Teej', label: 'Teej' },
+  { id: 'New Year BS', label: 'New Year BS' },
+  { id: 'Holi', label: 'Holi' },
+  { id: 'Eid', label: 'Eid' },
+  { id: 'Christmas', label: 'Christmas' },
+  { id: 'Valentines', label: "Valentine's" },
 ]
 
 const HOURS = [
@@ -90,7 +91,7 @@ export function ScheduleSection({ state, updateState }: Props) {
                     ${isSelected ? 'bg-blue-50 border-blue-500 text-blue-700 font-medium' : 'bg-white border-slate-200 text-slate-600 hover:border-slate-300 hover:bg-slate-50'}
                   `}
                 >
-                  <span>{fest.emoji}</span>
+                  {isSelected && <CalendarHeart className="w-3.5 h-3.5" />}
                   {fest.label}
                 </button>
               )

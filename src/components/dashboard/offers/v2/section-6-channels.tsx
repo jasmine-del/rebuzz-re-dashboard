@@ -1,6 +1,7 @@
 import React from "react"
 import { OfferState } from "@/lib/offerBuilder"
 import { Badge } from "@/components/ui/badge"
+import { MessageSquare, MessageCircle, QrCode, Smartphone, Bell, Link, Mail } from "lucide-react"
 
 interface Props {
   state: OfferState
@@ -9,14 +10,18 @@ interface Props {
 
 export function ChannelsSection({ state, updateState }: Props) {
   const CHANNELS = [
-    { id: 'whatsapp', emoji: '💬', label: 'WhatsApp', tag: 'Popular', priority: 1 },
-    { id: 'viber', emoji: '💜', label: 'Viber', tag: 'Popular', priority: 1 },
-    { id: 'qr', emoji: '📱', label: 'In-store QR', tag: 'Popular', priority: 1 },
-    { id: 'sms', emoji: '📱', label: 'SMS Text', priority: 2 },
-    { id: 'push', emoji: '🔔', label: 'App Push', priority: 2 },
-    { id: 'link', emoji: '🔗', label: 'Shareable Link', priority: 2 },
-    { id: 'email', emoji: '📧', label: 'Email', note: 'Lower opens for cafes', priority: 3, dimmed: true },
+    { id: 'whatsapp', iconName: 'MessageSquare', label: 'WhatsApp', tag: 'Popular', priority: 1 },
+    { id: 'viber', iconName: 'MessageCircle', label: 'Viber', tag: 'Popular', priority: 1 },
+    { id: 'qr', iconName: 'QrCode', label: 'In-store QR', tag: 'Popular', priority: 1 },
+    { id: 'sms', iconName: 'Smartphone', label: 'SMS Text', priority: 2 },
+    { id: 'push', iconName: 'Bell', label: 'App Push', priority: 2 },
+    { id: 'link', iconName: 'Link', label: 'Shareable Link', priority: 2 },
+    { id: 'email', iconName: 'Mail', label: 'Email', note: 'Lower opens for cafes', priority: 3, dimmed: true },
   ]
+
+  const IconMap: Record<string, React.ElementType> = {
+    MessageSquare, MessageCircle, QrCode, Smartphone, Bell, Link, Mail
+  }
 
   const toggleChannel = (id: string) => {
     if (state.channels.includes(id)) {
@@ -29,8 +34,9 @@ export function ChannelsSection({ state, updateState }: Props) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-        {CHANNELS.map(ch => {
+        {CHANNELS.map((ch: any) => {
           const isSelected = state.channels.includes(ch.id)
+          const Icon = IconMap[ch.iconName] || Mail
           return (
             <button
               key={ch.id}
@@ -48,7 +54,9 @@ export function ChannelsSection({ state, updateState }: Props) {
                   {ch.tag}
                 </Badge>
               )}
-              <span className="text-2xl mb-2">{ch.emoji}</span>
+              <div className="mb-2 mt-1">
+                <Icon className={`w-6 h-6 ${isSelected ? 'text-blue-600' : 'text-slate-500'}`} />
+              </div>
               <span className={`text-[13px] font-semibold leading-tight ${isSelected ? 'text-blue-900' : 'text-slate-800'}`}>
                 {ch.label}
               </span>

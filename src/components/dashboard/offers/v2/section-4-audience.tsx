@@ -1,9 +1,13 @@
 import React from "react"
 import { OfferState, SEGMENTS } from "@/lib/offerBuilder"
-import { Search, Check } from "lucide-react"
+import { Search, Check, Users, UserPlus, UserMinus, Heart, Gift, Crown, Users2, TrendingUp } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Badge } from "@/components/ui/badge"
+
+const IconMap: Record<string, React.ElementType> = {
+  Users, UserPlus, UserMinus, Heart, Gift, Crown, Users2, TrendingUp
+}
 
 interface Props {
   state: OfferState
@@ -30,8 +34,9 @@ export function AudienceSection({ state, updateState }: Props) {
     <div className="space-y-8">
       {/* 8 Customer Groups */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {SEGMENTS.map((seg) => {
+        {SEGMENTS.map((seg: any) => {
           const isSelected = state.segment === seg.id
+          const Icon = IconMap[seg.iconName] || Users
           return (
             <button
               key={seg.id}
@@ -48,7 +53,9 @@ export function AudienceSection({ state, updateState }: Props) {
                   <Check className="w-2.5 h-2.5 text-white" />
                 </div>
               )}
-              <span className="text-2xl mb-1.5">{seg.emoji}</span>
+              <div className="mb-2">
+                <Icon className={`w-6 h-6 ${isSelected ? 'text-blue-600' : 'text-slate-500'}`} />
+              </div>
               <span className={`text-[13px] font-semibold leading-tight ${isSelected ? 'text-blue-900' : 'text-slate-800'}`}>
                 {seg.label}
               </span>

@@ -15,14 +15,14 @@ export const OFFER_TYPES = [
 ]
 
 export const SEGMENTS = [
-  { id: 'all', emoji: '🌍', label: 'All customers', count: 1420 },
-  { id: 'new', emoji: '👋', label: 'New customers', count: 74 },
-  { id: 'lapsed', emoji: '😴', label: 'Lapsed customers', count: 38, tag: 'Win back' },
-  { id: 'loyal', emoji: '❤️', label: 'Loyal regulars', count: 210 },
-  { id: 'birthday', emoji: '🎂', label: 'Upcoming birthdays', count: 42 },
-  { id: 'vip', emoji: '👑', label: 'VIP top spenders', count: 30 },
-  { id: 'referred', emoji: '🤝', label: 'Referred by friends', count: 96 },
-  { id: 'high', emoji: '💸', label: 'High ticket average', count: 85 },
+  { id: 'all', iconName: 'Users', label: 'All customers', count: 1420 },
+  { id: 'new', iconName: 'UserPlus', label: 'New customers', count: 74 },
+  { id: 'lapsed', iconName: 'UserMinus', label: 'Lapsed customers', count: 38, tag: 'Win back' },
+  { id: 'loyal', iconName: 'Heart', label: 'Loyal regulars', count: 210 },
+  { id: 'birthday', iconName: 'Gift', label: 'Upcoming birthdays', count: 42 },
+  { id: 'vip', iconName: 'Crown', label: 'VIP top spenders', count: 30 },
+  { id: 'referred', iconName: 'Users2', label: 'Referred by friends', count: 96 },
+  { id: 'high', iconName: 'TrendingUp', label: 'High ticket average', count: 85 },
 ]
 
 export interface OfferState {

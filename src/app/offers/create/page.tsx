@@ -1,110 +1,178 @@
-"use client"
+'use client'
 
-import { useState } from "react"
-import Link from "next/link"
-import { ArrowLeft } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { 
-  OfferState, 
-  INITIAL_STATE, 
-  SectionId,
-  isSectionComplete
-} from "@/lib/offerBuilder"
-
-import { TemplateHero } from "@/components/dashboard/offers/v2/template-hero"
-import { AccordionShell } from "@/components/dashboard/offers/v2/accordion-shell"
-import { Sidebar } from "@/components/dashboard/offers/v2/sidebar"
+import React, { useState } from 'react'
+import { FormState, OfferDraft } from '@/components/offers/create/types'
+import { CreateOfferForm } from '@/components/offers/create/CreateOfferForm'
+import { CustomerPreview } from '@/components/offers/create/CustomerPreview'
+import { Eye, Edit3, CheckCircle2 } from 'lucide-react'
 
 export default function CreateOfferPage() {
-  const [state, setState] = useState<OfferState>(INITIAL_STATE)
-  // Track which accordion section is open. Default to the first one 'offer'
-  const [openSection, setOpenSection] = useState<string>("offer")
+  const [mobileView, setMobileView] = useState<'form' | 'preview'>('form')
+  const [notification, setNotification] = useState<string | null>(null)
 
-  const updateState = (updates: Partial<OfferState>) => {
-    setState((prev) => ({ ...prev, ...updates }))
+  const [form, setForm] = useState<FormState>({
+    name: '',
+    description: '',
+    dealType: 'percent',
+    percentOff: '15',
+    rupeesOff: '',
+    freeItem: '',
+    customTitle: '',
+    appliesTo: 'bill',
+    appliesDetail: '',
+    minSpend: '',
+    perCustomerLimit: '',
+    maxDiscount: '',
+    combinable: false,
+    occasion: null,
+    startDate: '',
+    endDate: '',
+    days: [],
+    timeStart: '',
+    timeEnd: '',
+    channels: ['dinein'],
+    promoCode: '',
+  })
+
+  const buildPayload = (): OfferDraft => {
+    const percentVal = parseFloat(form.percentOff)
+    const rupeesVal = parseFloat(form.rupeesOff)
+    const minSpendVal = parseFloat(form.minSpend)
+    const limitVal = parseInt(form.perCustomerLimit, 10)
+    const maxDiscVal = parseFloat(form.maxDiscount)
+
+    return {
+      name: form.name.trim(),
+      description: form.description.trim(),
+      deal: {
+        type: form.dealType || 'percent',
+        percentOff: isNaN(percentVal) ? null : percentVal,
+        rupeesOffPaisa: isNaN(rupeesVal) ? null : Math.round(rupeesVal * 100),
+        freeItem: form.freeItem.trim() || null,
+        customTitle: form.customTitle.trim() || null,
+        appliesTo: form.appliesTo,
+        appliesDetail: form.appliesTo !== 'bill' ? form.appliesDetail.trim() || null : null,
+      },
+      conditions: {
+        minSpendPaisa: isNaN(minSpendVal) ? null : Math.round(minSpendVal * 100),
+        perCustomerLimit: isNaN(limitVal) ? null : limitVal,
+        maxDiscountPaisa:
+          form.dealType === 'percent' && !isNaN(maxDiscVal)
+            ? Math.round(maxDiscVal * 100)
+            : null,
+        combinable: form.combinable,
+      },
+      schedule: {
+        occasion: form.occasion,
+        startDate: form.startDate || null,
+        endDate: form.endDate || null,
+        days: form.days,
+        timeStart: form.timeStart || null,
+        timeEnd: form.timeEnd || null,
+      },
+      channels: form.channels,
+      promoCode: form.promoCode.trim() || null,
+    }
   }
 
-  const handleSelectTemplate = (template: Partial<OfferState>) => {
-    // Start each template from a clean base so unrelated fields (e.g. a festival
-    // from a previous "Festival offer") never carry over to the next offer type.
-    const newState = { ...INITIAL_STATE, ...template }
-    setState(newState)
-    // Find first incomplete section
-    const sections: SectionId[] = ['offer', 'basic', 'product', 'audience', 'schedule', 'channels']
-    const firstIncomplete = sections.find(s => !isSectionComplete(s, newState))
-    setOpenSection(firstIncomplete ?? "")
+  const handleSaveDraft = () => {
+    const payload = buildPayload()
+    console.log('Save as draft:', { status: 'draft', ...payload })
+    setNotification('Offer saved as draft')
+    setTimeout(() => setNotification(null), 4000)
+  }
+
+  const handleCreateOffer = () => {
+    if (mobileView !== 'preview') {
+      setMobileView('preview')
+    }
+    const payload = buildPayload()
+    console.log('Create offer draft:', payload)
+    setNotification('Offer created successfully')
+    setTimeout(() => setNotification(null), 4000)
   }
 
   return (
-    <div className="min-h-screen bg-[#EEF1F7] font-sans pb-24">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-40 bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <Button variant="ghost" size="sm" asChild className="h-8 px-2 text-slate-500 hover:text-slate-900">
-            <Link href="/">
-              <ArrowLeft className="h-4 w-4 mr-1" />
-              Back to Dashboard
-            </Link>
-          </Button>
-          <div className="h-5 w-px bg-slate-200" />
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-[#2F6BED] flex items-center justify-center font-bold text-white shadow-sm shadow-blue-500/20">
-              R
+    <div className="min-h-screen bg-stone-100/70 p-4 sm:p-6 lg:p-8 font-sans text-stone-800">
+      <div className="max-w-6xl mx-auto space-y-6">
+        {/* Toast Notification Banner */}
+        {notification && (
+          <div className="bg-emerald-800 text-white px-4 py-3 rounded-xl shadow-lg flex items-center justify-between gap-3 animate-in fade-in slide-in-from-top-2 duration-200">
+            <div className="flex items-center gap-2.5 text-sm font-medium">
+              <CheckCircle2 className="w-5 h-5 text-emerald-300 shrink-0" />
+              <span>{notification}</span>
             </div>
-            <div>
-              <h1 className="text-[16px] font-bold text-slate-900 leading-tight">Create Offer</h1>
-              <p className="text-[12px] text-slate-500 leading-tight">Rebuzz POS Campaign Builder</p>
-            </div>
+            <button
+              onClick={() => setNotification(null)}
+              className="text-xs text-emerald-200 hover:text-white underline font-medium"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        {/* PAGE HEADER */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200/80 pb-5">
+          <div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">
+              Create an offer
+            </h1>
+            <p className="text-sm text-stone-600 mt-1">
+              Fill this in once. We'll show you exactly how it looks to your customers.
+            </p>
+          </div>
+
+          {/* BELOW LG: Segmented Toggle Switch */}
+          <div className="lg:hidden flex bg-stone-200/80 p-1 rounded-xl w-full sm:w-auto">
+            <button
+              type="button"
+              onClick={() => setMobileView('form')}
+              className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all ${
+                mobileView === 'form'
+                  ? 'bg-white text-stone-900 shadow-xs'
+                  : 'text-stone-600 hover:text-stone-900'
+              }`}
+            >
+              <Edit3 className="w-3.5 h-3.5 text-stone-600" />
+              Edit offer
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileView('preview')}
+              className={`flex-1 sm:flex-none px-4 py-2 rounded-lg text-xs font-semibold flex items-center justify-center gap-2 transition-all ${
+                mobileView === 'preview'
+                  ? 'bg-white text-stone-900 shadow-xs'
+                  : 'text-stone-600 hover:text-stone-900'
+              }`}
+            >
+              <Eye className="w-3.5 h-3.5 text-emerald-600" />
+              Customer view
+            </button>
           </div>
         </div>
 
-        {/* Progress dots in header */}
-        <div className="hidden md:flex flex-col items-end gap-1.5">
-          <div className="flex items-center gap-1.5">
-            {['offer', 'basic', 'product', 'audience', 'schedule', 'channels'].map((secId) => {
-              const isDone = isSectionComplete(secId as SectionId, state)
-              return (
-                <div
-                  key={secId}
-                  className={`w-2 h-2 rounded-full transition-all duration-300 ${
-                    isDone ? "bg-emerald-500 scale-125" : "bg-slate-200"
-                  }`}
-                />
-              )
-            })}
-          </div>
-          <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">Progress</span>
-        </div>
-      </header>
-
-      {/* Main Layout */}
-      <main className="max-w-[1200px] mx-auto px-6 pt-8">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_372px] gap-8 items-start">
-          
-          {/* Left Column (Main Builder) */}
-          <div className="w-full min-w-0 pb-12">
-            <TemplateHero onSelectTemplate={handleSelectTemplate} />
-            
-            <AccordionShell 
-              state={state} 
-              updateState={updateState} 
-              openSection={openSection} 
-              setOpenSection={setOpenSection} 
+        {/* TWO COLUMN LAYOUT */}
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_20rem] gap-8 items-start">
+          {/* Left Form Pane */}
+          <div className={mobileView === 'form' ? 'block' : 'hidden lg:block'}>
+            <CreateOfferForm
+              form={form}
+              setForm={setForm}
+              onSaveDraft={handleSaveDraft}
+              onCreateOffer={handleCreateOffer}
             />
           </div>
 
-          {/* Right Column (Sidebar) */}
-          <aside className="w-full lg:sticky lg:top-[90px]">
-            <Sidebar 
-              state={state} 
-              updateState={updateState} 
-              openSection={openSection} 
-              setOpenSection={setOpenSection} 
-            />
-          </aside>
-
+          {/* Right Customer Preview Pane */}
+          <div
+            className={`sticky top-6 ${
+              mobileView === 'preview' ? 'block' : 'hidden lg:block'
+            }`}
+          >
+            <CustomerPreview form={form} />
+          </div>
         </div>
-      </main>
+      </div>
     </div>
   )
 }
