@@ -195,7 +195,7 @@ export function CustomerPreview({ form }: CustomerPreviewProps) {
               : 'text-stone-600 hover:text-stone-900'
           }`}
         >
-          <Smartphone className="w-3 h-3 text-emerald-600" />
+          <Smartphone className="w-3 h-3 text-[#3D5AF0]" />
           App Feed
         </button>
         <button
@@ -227,7 +227,7 @@ export function CustomerPreview({ form }: CustomerPreviewProps) {
       {/* Phone Mockup Frame */}
       <div className="bg-stone-900 p-2.5 rounded-[2.5rem] shadow-2xl border-4 border-stone-800 relative">
         {/* Inner Phone Screen */}
-        <div className="bg-white rounded-[2rem] overflow-hidden text-stone-800 font-sans min-h-[500px] flex flex-col relative">
+        <div className="bg-white rounded-[2rem] overflow-hidden text-stone-800 font-migra min-h-[500px] flex flex-col relative">
           {/* Status Bar */}
           <div className="pt-2 px-5 pb-1 bg-stone-50 flex items-center justify-between text-[11px] font-medium text-stone-600 border-b border-stone-100">
             <span>9:41</span>
@@ -247,13 +247,13 @@ export function CustomerPreview({ form }: CustomerPreviewProps) {
               {/* Restaurant Branding Header */}
               <div className="flex items-center justify-between gap-2 bg-white p-2.5 rounded-2xl border border-stone-200/80 shadow-2xs">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-9 h-9 bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-xl flex items-center justify-center shadow-xs">
+                  <div className="w-9 h-9 bg-linear-to-br from-[#5B7CFA] to-[#3D5AF0] text-white rounded-xl flex items-center justify-center shadow-xs">
                     <Store className="w-5 h-5" />
                   </div>
                   <div>
                     <div className="text-xs font-bold text-stone-900 flex items-center gap-1">
                       <span>Your Restaurant</span>
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 fill-emerald-100" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#3D5AF0] fill-indigo-100" />
                     </div>
                     <div className="text-[10px] text-stone-500 font-medium">Verified Merchant</div>
                   </div>
@@ -281,7 +281,7 @@ export function CustomerPreview({ form }: CustomerPreviewProps) {
               ) : (
                 <div className="space-y-3.5 flex-1">
                   {/* Hero Gradient Deal Card */}
-                  <div className="bg-gradient-to-br from-emerald-600 via-emerald-700 to-teal-800 text-white rounded-2xl p-4 shadow-md relative overflow-hidden">
+                  <div className="bg-linear-to-br from-[#5B7CFA] to-[#3D5AF0] text-white rounded-2xl p-4 shadow-md relative overflow-hidden">
                     <div className="absolute right-0 top-0 w-24 h-24 bg-white/5 rounded-full blur-xl pointer-events-none" />
 
                     <div className="inline-block bg-white/20 backdrop-blur-xs text-white text-[11px] font-extrabold px-2.5 py-1 rounded-md tracking-wider mb-2 border border-white/20">
@@ -292,12 +292,12 @@ export function CustomerPreview({ form }: CustomerPreviewProps) {
                     </div>
 
                     {name.trim() && (
-                      <div className="text-xs font-semibold text-emerald-100 mt-2.5 pt-2 border-t border-white/15">
+                      <div className="text-xs font-semibold text-indigo-100 mt-2.5 pt-2 border-t border-white/15">
                         {name.trim()}
                       </div>
                     )}
                     {description.trim() && (
-                      <div className="text-[11px] text-emerald-50/90 mt-0.5 leading-relaxed">
+                      <div className="text-[11px] text-indigo-50/90 mt-0.5 leading-relaxed">
                         {description.trim()}
                       </div>
                     )}
@@ -307,11 +307,11 @@ export function CustomerPreview({ form }: CustomerPreviewProps) {
                   {workedMath && (
                     <div className="bg-white border border-stone-200 rounded-2xl p-3.5 shadow-2xs space-y-2">
                       <div className="flex items-center justify-between text-xs font-bold text-stone-800 border-b border-stone-100 pb-2">
-                        <div className="flex items-center gap-1.5 text-emerald-700">
+                        <div className="flex items-center gap-1.5 text-[#3D5AF0]">
                           <Receipt className="w-4 h-4" />
                           <span>Estimated Savings</span>
                         </div>
-                        <span className="text-[11px] bg-emerald-50 text-emerald-800 px-2 py-0.5 rounded-full font-medium">
+                        <span className="text-[11px] bg-indigo-50 text-indigo-800 px-2 py-0.5 rounded-full font-medium">
                           On Rs {workedMath.base.toLocaleString('en-NP')} order
                         </span>
                       </div>
@@ -322,13 +322,13 @@ export function CustomerPreview({ form }: CustomerPreviewProps) {
                           Rs {workedMath.base.toLocaleString('en-NP')}
                         </span>
                       </div>
-                      <div className="flex items-center justify-between text-xs text-emerald-700 font-semibold">
+                      <div className="flex items-center justify-between text-xs text-[#3D5AF0] font-semibold">
                         <span>Discount applied:</span>
                         <span className="font-mono">- Rs {workedMath.disc.toLocaleString('en-NP')}</span>
                       </div>
                       <div className="flex items-center justify-between text-xs font-extrabold text-stone-900 pt-1.5 border-t border-dashed border-stone-200">
                         <span>Customer pays:</span>
-                        <span className="text-emerald-700 font-mono text-sm">
+                        <span className="text-[#3D5AF0] font-mono text-sm">
                           Rs {workedMath.pay.toLocaleString('en-NP')}
                         </span>
                       </div>
@@ -392,7 +392,7 @@ export function CustomerPreview({ form }: CustomerPreviewProps) {
                       <div className="pt-2 border-t border-stone-100 flex items-center justify-between">
                         <span className="text-xs text-stone-500 font-medium">Promo code:</span>
                         <div className="inline-flex items-center gap-1.5 bg-stone-900 text-white text-xs px-3 py-1 rounded-lg font-mono font-bold tracking-widest shadow-xs">
-                          <Tag className="w-3 h-3 text-emerald-400" />
+                          <Tag className="w-3 h-3 text-indigo-300" />
                           <span>{promoCode.trim().toUpperCase()}</span>
                         </div>
                       </div>

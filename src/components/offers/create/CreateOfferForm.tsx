@@ -1,12 +1,12 @@
 'use client'
 
 import React, { useState } from 'react'
-import { Check, Plus, Sparkles } from 'lucide-react'
+import { Plus, Sparkles, Wand2, Copy, Check, ClipboardList } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Button } from '@/components/ui/button'
 import { Switch } from '@/components/ui/switch'
-import { FormState, DealType, AppliesTo, ChannelId } from './types'
+import { FormState, DealType, AppliesTo } from './types'
 import { OCCASIONS, formatAdToBs } from '@/lib/bs-calendar'
 
 interface CreateOfferFormProps {
@@ -34,11 +34,11 @@ const APPLIES_TO_OPTIONS: { id: AppliesTo; label: string }[] = [
 
 const DAYS_OF_WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
-const CHANNELS: { id: ChannelId; label: string; emoji: string }[] = [
-  { id: 'dinein', label: 'Dine-in', emoji: '🍽️' },
-  { id: 'foodmandu', label: 'Foodmandu', emoji: '🛵' },
-  { id: 'pathao', label: 'Pathao', emoji: '🏍️' },
-  { id: 'viber', label: 'Viber', emoji: '💬' },
+const DAY_PRESETS: { label: string; days: string[] }[] = [
+  { label: 'Every day', days: DAYS_OF_WEEK },
+  { label: 'Weekdays', days: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu'] },
+  { label: 'Weekend (Fri–Sat)', days: ['Fri', 'Sat'] },
+  { label: 'Clear', days: [] },
 ]
 
 export function CreateOfferForm({
@@ -91,78 +91,81 @@ export function CreateOfferForm({
     })
   }
 
-  const toggleChannel = (chId: ChannelId) => {
-    setForm((prev) => {
-      const exists = prev.channels.includes(chId)
-      const newChannels = exists
-        ? prev.channels.filter((c) => c !== chId)
-        : [...prev.channels, chId]
-      return { ...prev, channels: newChannels }
-    })
-  }
-
   const handleAddCustomDeal = () => {
     updateField('dealType', 'custom')
     setShowCustomDealInput(true)
   }
 
+  // ── Promo code helpers ──
+  const [copied, setCopied] = useState(false)
+
+  const generatePromoCode = () => {
+    const occ = form.occasion ? OCCASIONS.find((o) => o.id === form.occasion) : null
+    const base = (occ?.name || form.appliesDetail || form.freeItem || 'SAVE')
+      .toUpperCase()
+      .replace(/[^A-Z]/g, '')
+      .slice(0, 8) || 'SAVE'
+    const suffix =
+      form.dealType === 'percent' && form.percentOff ? form.percentOff :
+      form.dealType === 'rupees' && form.rupeesOff ? form.rupeesOff :
+      form.dealType === 'bogo' ? 'BOGO' : ''
+    updateField('promoCode', base + suffix)
+  }
+
+  const copyPromoCode = async () => {
+    if (!form.promoCode) return
+    try {
+      await navigator.clipboard.writeText(form.promoCode)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch { /* clipboard unavailable — ignore */ }
+  }
+
+  // ── Live plain-language summary of the configured offer ──
+  const dealPhrase = (() => {
+    switch (form.dealType) {
+      case 'percent': return form.percentOff ? `${form.percentOff}% off` : null
+      case 'rupees':  return form.rupeesOff ? `Rs ${form.rupeesOff} off` : null
+      case 'bogo':    return 'Buy 1, get 1 free'
+      case 'free':    return form.freeItem ? `Free ${form.freeItem}` : 'A free item'
+      case 'points':  return 'Bonus loyalty points'
+      case 'combo':
+      case 'custom':  return form.customTitle || null
+      default:        return null
+    }
+  })()
+
+  const summaryParts = (() => {
+    if (!dealPhrase) return []
+    const parts: string[] = []
+    const target =
+      form.appliesTo === 'bill' ? 'on the whole bill' :
+      form.appliesTo === 'category' ? `on ${form.appliesDetail || 'a menu category'}` :
+      `on ${form.appliesDetail || 'a specific item'}`
+    parts.push(`${dealPhrase} ${target}`)
+    if (form.minSpend) parts.push(`min spend Rs ${form.minSpend}`)
+    if (form.dealType === 'percent' && form.maxDiscount) parts.push(`capped at Rs ${form.maxDiscount}`)
+    if (form.perCustomerLimit) parts.push(`limit ${form.perCustomerLimit} per customer`)
+    const occ = form.occasion ? OCCASIONS.find((o) => o.id === form.occasion) : null
+    if (occ) parts.push(`during ${occ.name}`)
+    else if (form.startDate && form.endDate) parts.push(`${form.startDate} to ${form.endDate}`)
+    if (form.days.length > 0 && form.days.length < 7) parts.push(`${form.days.join(', ')} only`)
+    if (form.timeStart && form.timeEnd) parts.push(`${form.timeStart}–${form.timeEnd}`)
+    if (form.promoCode) parts.push(`code ${form.promoCode}`)
+    return parts
+  })()
+
   return (
     <div className="space-y-6">
-      {/* SECTION 1: The basics */}
+      {/* SECTION 1: The deal */}
       <div className="flex gap-4 items-start">
         <div className="w-8 h-8 rounded-full bg-stone-200 text-stone-800 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5 select-none shadow-2xs">
           1
         </div>
-        <div className="flex-1 bg-white border border-stone-200/90 rounded-2xl p-5 shadow-xs space-y-4">
-          <div>
-            <h2 className="text-base font-bold text-stone-900">The basics</h2>
-            <p className="text-xs text-stone-500 mt-0.5">
-              Internal name and team description for this campaign.
-            </p>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="offer-name" className="text-xs font-semibold text-stone-700">
-              Offer name *
-            </Label>
-            <Input
-              id="offer-name"
-              type="text"
-              value={form.name}
-              onChange={(e) => updateField('name', e.target.value)}
-              placeholder="e.g. Dashain 15% Off MoMo"
-              className="bg-stone-50/50 border-stone-200 focus-visible:ring-emerald-500"
-            />
-            <p className="text-xs text-stone-500">
-              Just for you — customers see the deal, not this
-            </p>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="offer-desc" className="text-xs font-semibold text-stone-700">
-              Description (optional)
-            </Label>
-            <textarea
-              id="offer-desc"
-              rows={2}
-              value={form.description}
-              onChange={(e) => updateField('description', e.target.value)}
-              placeholder="Internal notes or special instructions for staff"
-              className="w-full text-sm bg-stone-50/50 border border-stone-200 rounded-lg p-2.5 text-stone-900 placeholder:text-stone-400 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:outline-none"
-            />
-          </div>
-        </div>
-      </div>
-
-      {/* SECTION 2: The deal */}
-      <div className="flex gap-4 items-start">
-        <div className="w-8 h-8 rounded-full bg-stone-200 text-stone-800 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5 select-none shadow-2xs">
-          2
-        </div>
         <div className="flex-1 bg-white border border-stone-200/90 rounded-2xl p-5 shadow-xs space-y-5">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-bold text-stone-900">The deal</h2>
+              <h2 className="text-base font-bold bg-linear-to-r from-[#5B7CFA] to-[#3D5AF0] bg-clip-text text-transparent">The deal</h2>
               <p className="text-xs text-stone-500 mt-0.5">
                 Choose what discount or freebie your customers receive.
               </p>
@@ -335,14 +338,14 @@ export function CreateOfferForm({
         </div>
       </div>
 
-      {/* SECTION 3: Conditions */}
+      {/* SECTION 2: Conditions */}
       <div className="flex gap-4 items-start">
         <div className="w-8 h-8 rounded-full bg-stone-200 text-stone-800 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5 select-none shadow-2xs">
-          3
+          2
         </div>
         <div className="flex-1 bg-white border border-stone-200/90 rounded-2xl p-5 shadow-xs space-y-4">
           <div>
-            <h2 className="text-base font-bold text-stone-900">Conditions</h2>
+            <h2 className="text-base font-bold bg-linear-to-r from-[#5B7CFA] to-[#3D5AF0] bg-clip-text text-transparent">Conditions</h2>
             <p className="text-xs text-stone-500 mt-0.5">
               All optional. Leave blank for no limit.
             </p>
@@ -430,14 +433,14 @@ export function CreateOfferForm({
         </div>
       </div>
 
-      {/* SECTION 4: When it runs */}
+      {/* SECTION 3: When it runs */}
       <div className="flex gap-4 items-start">
         <div className="w-8 h-8 rounded-full bg-stone-200 text-stone-800 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5 select-none shadow-2xs">
-          4
+          3
         </div>
         <div className="flex-1 bg-white border border-stone-200/90 rounded-2xl p-5 shadow-xs space-y-5">
           <div>
-            <h2 className="text-base font-bold text-stone-900">When it runs</h2>
+            <h2 className="text-base font-bold bg-linear-to-r from-[#5B7CFA] to-[#3D5AF0] bg-clip-text text-transparent">When it runs</h2>
             <p className="text-xs text-stone-500 mt-0.5">
               Pick a festival occasion or choose custom start and end dates.
             </p>
@@ -507,9 +510,23 @@ export function CreateOfferForm({
 
           {/* Days of Week Chips */}
           <div className="space-y-2 pt-2 border-t border-stone-100">
-            <Label className="text-xs font-semibold text-stone-700">
-              Specific days of week (optional)
-            </Label>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Label className="text-xs font-semibold text-stone-700">
+                Specific days of week (optional)
+              </Label>
+              <div className="flex flex-wrap gap-1.5">
+                {DAY_PRESETS.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    onClick={() => setForm((prev) => ({ ...prev, days: preset.days }))}
+                    className="px-2.5 py-1 rounded-md text-[11px] font-semibold border border-stone-200 bg-white text-stone-500 hover:bg-stone-100 hover:text-stone-700 transition-all"
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div className="flex flex-wrap gap-1.5">
               {DAYS_OF_WEEK.map((d) => {
                 const selected = form.days.includes(d)
@@ -555,78 +572,71 @@ export function CreateOfferForm({
         </div>
       </div>
 
-      {/* SECTION 5: Where it shows */}
+      {/* SECTION 4: Promo code */}
       <div className="flex gap-4 items-start">
         <div className="w-8 h-8 rounded-full bg-stone-200 text-stone-800 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5 select-none shadow-2xs">
-          5
+          4
         </div>
         <div className="flex-1 bg-white border border-stone-200/90 rounded-2xl p-5 shadow-xs space-y-4">
           <div>
-            <h2 className="text-base font-bold text-stone-900">Where it shows</h2>
-            <p className="text-xs text-stone-500 mt-0.5">
-              Select all channels where this offer can be redeemed.
-            </p>
-          </div>
-
-          {/* Selectable Emoji Channel Cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-            {CHANNELS.map((ch) => {
-              const selected = form.channels.includes(ch.id)
-              return (
-                <button
-                  key={ch.id}
-                  type="button"
-                  onClick={() => toggleChannel(ch.id)}
-                  className={`p-3 rounded-xl border text-left transition-all relative flex flex-col justify-between min-h-[72px] ${
-                    selected
-                      ? 'bg-emerald-50 border-emerald-500 ring-2 ring-emerald-500/20 text-stone-900'
-                      : 'bg-white border-stone-200 hover:border-stone-300 text-stone-700'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xl">{ch.emoji}</span>
-                    {selected && (
-                      <span className="w-5 h-5 bg-emerald-600 text-white rounded-full flex items-center justify-center shadow-2xs">
-                        <Check className="w-3.5 h-3.5" />
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-xs font-bold mt-2">{ch.label}</div>
-                </button>
-              )
-            })}
-          </div>
-        </div>
-      </div>
-
-      {/* SECTION 6: Promo code */}
-      <div className="flex gap-4 items-start">
-        <div className="w-8 h-8 rounded-full bg-stone-200 text-stone-800 font-bold text-sm flex items-center justify-center shrink-0 mt-0.5 select-none shadow-2xs">
-          6
-        </div>
-        <div className="flex-1 bg-white border border-stone-200/90 rounded-2xl p-5 shadow-xs space-y-4">
-          <div>
-            <h2 className="text-base font-bold text-stone-900">Promo code</h2>
+            <h2 className="text-base font-bold bg-linear-to-r from-[#5B7CFA] to-[#3D5AF0] bg-clip-text text-transparent">Promo code</h2>
             <p className="text-xs text-stone-500 mt-0.5">
               Optional custom code customers type at checkout.
             </p>
           </div>
 
-          <div className="space-y-1.5 max-w-sm">
+          <div className="space-y-1.5 max-w-md">
             <Label htmlFor="promo-code" className="text-xs font-semibold text-stone-700">
               Code
             </Label>
-            <Input
-              id="promo-code"
-              type="text"
-              value={form.promoCode}
-              onChange={(e) => updateField('promoCode', e.target.value.toUpperCase())}
-              placeholder="DASHAIN20"
-              className="bg-stone-50/50 border-stone-200 focus-visible:ring-emerald-500 font-mono uppercase tracking-wider"
-            />
+            <div className="flex items-center gap-2">
+              <Input
+                id="promo-code"
+                type="text"
+                value={form.promoCode}
+                onChange={(e) => updateField('promoCode', e.target.value.toUpperCase())}
+                placeholder="DASHAIN20"
+                className="bg-stone-50/50 border-stone-200 focus-visible:ring-emerald-500 font-mono uppercase tracking-wider"
+              />
+              <button
+                type="button"
+                onClick={generatePromoCode}
+                title="Generate a code from the deal and occasion"
+                className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-all"
+              >
+                <Wand2 className="w-3.5 h-3.5" />
+                Generate
+              </button>
+              <button
+                type="button"
+                onClick={copyPromoCode}
+                disabled={!form.promoCode}
+                title="Copy code"
+                className="shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold border transition-all disabled:opacity-40 disabled:cursor-not-allowed border-stone-200 bg-white text-stone-600 hover:bg-stone-100"
+              >
+                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? 'Copied' : 'Copy'}
+              </button>
+            </div>
           </div>
         </div>
       </div>
+
+      {/* LIVE OFFER SUMMARY */}
+      {summaryParts.length > 0 && (
+        <div className="ml-12 bg-linear-to-r from-emerald-50 to-teal-50 border border-emerald-200 rounded-2xl p-4 flex items-start gap-3">
+          <div className="bg-white border border-emerald-200 rounded-lg p-1.5 shrink-0">
+            <ClipboardList className="w-4 h-4 text-emerald-600" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-bold text-emerald-900">Your offer so far</p>
+            <p className="text-sm text-emerald-800 mt-0.5 leading-relaxed">
+              <span className="font-semibold">{summaryParts[0]}</span>
+              {summaryParts.length > 1 && ' · ' + summaryParts.slice(1).join(' · ')}
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* FORM FOOTER ACTIONS */}
       <div className="pt-4 flex items-center justify-end gap-3">

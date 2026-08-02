@@ -167,6 +167,16 @@ export const taxBridge: TaxBridge = {
   mgmtSharePct: 32,
 }
 
+// six-month total spend trend for the hero chart
+export const spendTrend = [
+  { month: 'Sep', value: 815000 },
+  { month: 'Oct', value: 842000 },
+  { month: 'Nov', value: 878000 },
+  { month: 'Dec', value: 921000 },
+  { month: 'Jan', value: 923000 },
+  { month: 'Feb', value: 980000 },
+]
+
 // revenue assumed for ratio calculations
 export const monthlyRevenue = 1195000
 

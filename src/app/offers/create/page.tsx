@@ -114,7 +114,7 @@ export default function CreateOfferPage() {
         {/* PAGE HEADER */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200/80 pb-5">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-stone-900 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight bg-linear-to-r from-[#5B7CFA] to-[#3D5AF0] bg-clip-text text-transparent">
               Create an offer
             </h1>
             <p className="text-sm text-stone-600 mt-1">

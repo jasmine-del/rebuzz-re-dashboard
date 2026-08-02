@@ -6,7 +6,10 @@ import {
   ArrowLeft, CalendarIcon, ChevronDown, Download,
   ChevronUp, Check, ArrowUpRight, ArrowDownRight, Zap, AlertTriangle, Info
 } from "lucide-react"
-import { AreaChart, Area, ResponsiveContainer } from "recharts"
+import {
+  AreaChart, Area, ResponsiveContainer, PieChart, Pie, Cell, Tooltip,
+  BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend, LabelList
+} from "recharts"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -16,7 +19,7 @@ import {
   costRatios, spendOverview, categorySpends, topSuppliers,
   supplierOtherCount, supplierOtherAmount, supplierTopPercent,
   budgetLines, deliveryData, wastageData, gasData, taxBridge,
-  formatRs, type CostRatio, type BudgetLine
+  spendTrend, formatRs, type CostRatio, type BudgetLine
 } from "@/lib/expenseData"
 import { ExpenseOverview } from "@/components/dashboard/expense-analytics/expense-overview"
 
@@ -66,7 +69,85 @@ function ChangeArrow({ value, invertColor = false }: { value: number; invertColo
   )
 }
 
+// ─── Hero Spend Banner ───
+
+function HeroSpendBanner() {
+  const d = spendOverview
+  return (
+    <section className="relative overflow-hidden rounded-[24px] bg-linear-to-br from-[#2F6BED] to-indigo-700 text-white shadow-lg shadow-blue-600/20">
+      <div className="absolute -right-10 -top-16 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true" />
+      <div className="grid grid-cols-1 md:grid-cols-[auto_1fr] gap-6 items-center p-7">
+        <div className="min-w-[220px]">
+          <p className="text-[13px] font-medium text-blue-100">Total spend · February 2026</p>
+          <p className="text-[40px] font-bold tabular-nums leading-tight mt-1">{formatRs(d.totalSpend)}</p>
+          <div className="flex items-center gap-1.5 mt-1 text-[13px] font-semibold text-blue-100">
+            <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
+            {d.totalSpendChange}% vs last month
+          </div>
+          <div className="flex gap-2 mt-4">
+            <span className="bg-white/15 backdrop-blur-xs border border-white/20 rounded-full px-3 py-1 text-[12px] font-semibold">
+              Net profit {formatRs(d.netProfit)}
+            </span>
+            <span className="bg-white/15 backdrop-blur-xs border border-white/20 rounded-full px-3 py-1 text-[12px] font-semibold">
+              {d.profitMargin}% margin
+            </span>
+          </div>
+        </div>
+
+        <div className="h-[160px]" aria-label="Six month total spend trend">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={spendTrend} margin={{ top: 22, right: 20, left: 20, bottom: 0 }}>
+              <defs>
+                <linearGradient id="heroSpendGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="#ffffff" stopOpacity={0.35} />
+                  <stop offset="95%" stopColor="#ffffff" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <XAxis dataKey="month" stroke="#BFD3FB" fontSize={11} tickLine={false} axisLine={false} />
+              <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.2)", fontSize: "12px" }}
+                labelStyle={{ color: "#334155" }}
+                formatter={(v: unknown) => [formatRs(Number(v ?? 0)), "Total spend"]} />
+              <Area type="monotone" dataKey="value" stroke="#ffffff" strokeWidth={2.5}
+                fill="url(#heroSpendGrad)" dot={{ r: 3, fill: "#ffffff", strokeWidth: 0 }}
+                activeDot={{ r: 4, fill: "#ffffff", strokeWidth: 0 }}>
+                <LabelList
+                  dataKey="value"
+                  position="top"
+                  offset={10}
+                  fill="#ffffff"
+                  fontSize={11}
+                  fontWeight={600}
+                  formatter={(v: unknown) => `${(Number(v ?? 0) / 100000).toFixed(1)}L`}
+                />
+              </Area>
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 // ─── Cost Health Card ───
+
+const RING_COLORS = { healthy: '#10B981', watch: '#F59E0B', high: '#EF4444' }
+
+function RadialRing({ value, max, color, emoji }: { value: number; max: number; color: string; emoji: string }) {
+  const pct = Math.min(value / max, 1)
+  const r = 24
+  const c = 2 * Math.PI * r
+  return (
+    <div className="relative w-[60px] h-[60px] shrink-0">
+      <svg width="60" height="60" viewBox="0 0 60 60" aria-hidden="true">
+        <circle cx="30" cy="30" r={r} fill="none" stroke="#F1F5F9" strokeWidth="6" />
+        <circle cx="30" cy="30" r={r} fill="none" stroke={color} strokeWidth="6"
+          strokeDasharray={`${c * pct} ${c}`} strokeLinecap="round" transform="rotate(-90 30 30)"
+          style={{ transition: 'stroke-dasharray 0.9s cubic-bezier(0.22, 1, 0.36, 1)' }} />
+      </svg>
+      <span className="absolute inset-0 flex items-center justify-center text-lg" aria-hidden="true">{emoji}</span>
+    </div>
+  )
+}
 
 function CostHealthCard({ data, index }: { data: CostRatio; index: number }) {
   const s = STATUS_STYLES[data.status]
@@ -78,18 +159,18 @@ function CostHealthCard({ data, index }: { data: CostRatio; index: number }) {
   return (
     <div className="bg-white rounded-[20px] border border-[#ECEFF5] shadow-[0_6px_18px_rgba(16,24,40,.05)] p-5 flex flex-col gap-3">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <span className="text-xl" aria-hidden="true">{data.emoji}</span>
-          <span className="text-[13px] font-semibold text-slate-700">{data.label}</span>
-        </div>
+        <span className="text-[13px] font-semibold text-slate-700">{data.label}</span>
         <Badge className={`${s.bg} ${s.text} border ${s.border} text-[11px] font-semibold px-2 py-0.5 hover:${s.bg}`}>
           {s.label}
         </Badge>
       </div>
 
-      <div className="flex items-end gap-2">
-        <span className="text-[32px] font-bold text-slate-900 leading-none tabular-nums">{data.percent}%</span>
-        <ChangeArrow value={data.change} />
+      <div className="flex items-center gap-3">
+        <RadialRing value={data.percent} max={data.target} color={RING_COLORS[data.status]} emoji={data.emoji} />
+        <div className="flex items-end gap-2">
+          <span className="text-[32px] font-bold text-slate-900 leading-none tabular-nums">{data.percent}%</span>
+          <ChangeArrow value={data.change} />
+        </div>
       </div>
 
       {/* Track bar */}
@@ -126,6 +207,20 @@ function SpendOverviewCard() {
             <ChangeArrow value={d.totalSpendChange} />
             <span className="text-[11px] text-slate-400 ml-1">vs last month</span>
           </div>
+          <div className="mt-3 h-[40px]" aria-label="Total spend trend, rising over six months">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={spendTrend}>
+                <defs>
+                  <linearGradient id="spendSparkGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#2F6BED" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="#2F6BED" stopOpacity={0} />
+                  </linearGradient>
+                </defs>
+                <Area type="monotone" dataKey="value" stroke="#2F6BED" strokeWidth={2}
+                  fill="url(#spendSparkGrad)" dot={false} activeDot={{ r: 3, fill: '#2F6BED', strokeWidth: 0 }} />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
         </div>
 
         {/* Net profit */}
@@ -137,27 +232,44 @@ function SpendOverviewCard() {
 
         {/* Fixed vs Variable */}
         <div>
-          <p className="text-[13px] text-slate-500 font-medium mb-3">Fixed vs variable</p>
-          <div className="h-6 rounded-full overflow-hidden flex bg-slate-100">
-            <AnimatedBar width={d.fixedPercent} color="bg-slate-700" />
-            <AnimatedBar width={d.variablePercent} color="bg-[#2F6BED]" delay={200} />
-          </div>
-          <div className="flex justify-between mt-3 text-[11px]">
-            <div>
-              <div className="flex items-center gap-1.5">
-                <div className="w-2 h-2 rounded-full bg-slate-700" />
-                <span className="font-semibold text-slate-700">Fixed {d.fixedPercent}%</span>
-              </div>
-              <p className="text-slate-400 mt-0.5 pl-3.5">{formatRs(d.fixedAmount)}</p>
-              <p className="text-slate-400 pl-3.5">{d.fixedItems}</p>
+          <p className="text-[13px] text-slate-500 font-medium mb-1">Fixed vs variable</p>
+          <div className="flex items-center gap-4">
+            <div className="w-[110px] h-[110px] shrink-0" aria-label={`Fixed ${d.fixedPercent}%, variable ${d.variablePercent}%`}>
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={[
+                      { name: 'Fixed', value: d.fixedAmount },
+                      { name: 'Variable', value: d.variableAmount },
+                    ]}
+                    cx="50%" cy="50%" innerRadius={32} outerRadius={50}
+                    paddingAngle={3} dataKey="value" nameKey="name"
+                  >
+                    <Cell fill="#334155" />
+                    <Cell fill="#2F6BED" />
+                  </Pie>
+                  <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)", fontSize: "12px" }}
+                    formatter={(v: unknown) => [formatRs(Number(v ?? 0))]} />
+                </PieChart>
+              </ResponsiveContainer>
             </div>
-            <div className="text-right">
-              <div className="flex items-center gap-1.5 justify-end">
-                <div className="w-2 h-2 rounded-full bg-[#2F6BED]" />
-                <span className="font-semibold text-slate-700">Variable {d.variablePercent}%</span>
+            <div className="space-y-2.5 text-[11px] min-w-0">
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <div className="w-2 h-2 rounded-full bg-slate-700" />
+                  <span className="font-semibold text-slate-700">Fixed {d.fixedPercent}%</span>
+                  <span className="text-slate-400 tabular-nums">{formatRs(d.fixedAmount)}</span>
+                </div>
+                <p className="text-slate-400 pl-3.5">{d.fixedItems}</p>
               </div>
-              <p className="text-slate-400 mt-0.5 pr-3.5">{formatRs(d.variableAmount)}</p>
-              <p className="text-slate-400 pr-3.5">{d.variableItems}</p>
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <div className="w-2 h-2 rounded-full bg-[#2F6BED]" />
+                  <span className="font-semibold text-slate-700">Variable {d.variablePercent}%</span>
+                  <span className="text-slate-400 tabular-nums">{formatRs(d.variableAmount)}</span>
+                </div>
+                <p className="text-slate-400 pl-3.5">{d.variableItems}</p>
+              </div>
             </div>
           </div>
         </div>
@@ -168,31 +280,58 @@ function SpendOverviewCard() {
 
 // ─── Spend by Category ───
 
+const CATEGORY_COLORS = ['#2F6BED', '#6B9EF7', '#8B5CF6', '#F59E0B', '#10B981', '#EF4444', '#EC4899', '#06B6D4']
+
 function SpendByCategoryCard() {
   const maxAmount = Math.max(...categorySpends.map(c => c.amount))
+  const totalSpent = categorySpends.reduce((sum, c) => sum + c.amount, 0)
   return (
     <div className="bg-white rounded-[20px] border border-[#ECEFF5] shadow-[0_6px_18px_rgba(16,24,40,.05)] p-6">
       <h3 className="text-[15px] font-bold text-slate-800 mb-5">Spend by category</h3>
-      <div className="space-y-4">
-        {categorySpends.map((cat, i) => (
-          <div key={cat.name} className="flex items-center gap-3">
-            <span className="text-lg shrink-0 w-6 text-center" aria-hidden="true">{cat.emoji}</span>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between mb-1">
-                <span className="text-[13px] font-medium text-slate-700 truncate">{cat.name}</span>
-                <div className="text-right shrink-0 ml-3">
-                  <span className="text-[13px] font-bold text-slate-900 tabular-nums">{formatRs(cat.amount)}</span>
-                  <div className="mt-0.5">
-                    <ChangeArrow value={cat.change} />
+      <div className="grid grid-cols-1 sm:grid-cols-[200px_1fr] gap-6 items-center">
+        {/* Donut chart */}
+        <div className="relative h-[200px]" aria-label="Spend by category donut chart">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie data={categorySpends} cx="50%" cy="50%"
+                innerRadius={62} outerRadius={90} paddingAngle={2} dataKey="amount" nameKey="name">
+                {categorySpends.map((c, i) => (
+                  <Cell key={c.name} fill={CATEGORY_COLORS[i % CATEGORY_COLORS.length]} />
+                ))}
+              </Pie>
+              <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)", fontSize: "12px" }}
+                formatter={(v: unknown) => [formatRs(Number(v ?? 0))]} />
+            </PieChart>
+          </ResponsiveContainer>
+          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+            <span className="text-[11px] text-slate-400 font-medium">Total</span>
+            <span className="text-[15px] font-bold text-slate-900 tabular-nums">{formatRs(totalSpent)}</span>
+          </div>
+        </div>
+
+        {/* Category bars */}
+        <div className="space-y-4">
+          {categorySpends.map((cat, i) => (
+            <div key={cat.name} className="flex items-center gap-3">
+              <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: CATEGORY_COLORS[i % CATEGORY_COLORS.length] }} aria-hidden="true" />
+              <span className="text-lg shrink-0 w-6 text-center" aria-hidden="true">{cat.emoji}</span>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-[13px] font-medium text-slate-700 truncate">{cat.name}</span>
+                  <div className="text-right shrink-0 ml-3">
+                    <span className="text-[13px] font-bold text-slate-900 tabular-nums">{formatRs(cat.amount)}</span>
+                    <div className="mt-0.5">
+                      <ChangeArrow value={cat.change} />
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div className="h-[6px] bg-slate-100 rounded-full overflow-hidden">
-                <AnimatedBar width={(cat.amount / maxAmount) * 100} color="bg-[#2F6BED]" delay={i * 80} />
+                <div className="h-[6px] bg-slate-100 rounded-full overflow-hidden">
+                  <AnimatedBar width={(cat.amount / maxAmount) * 100} color="bg-[#2F6BED]" delay={i * 80} />
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   )
@@ -204,8 +343,34 @@ function TopSuppliersCard() {
   const maxAmount = Math.max(...topSuppliers.map(s => s.amount))
   return (
     <div className="bg-white rounded-[20px] border border-[#ECEFF5] shadow-[0_6px_18px_rgba(16,24,40,.05)] p-6 flex flex-col">
-      <h3 className="text-[15px] font-bold text-slate-800 mb-5">Top suppliers</h3>
-      <p className="text-[12px] text-slate-500 -mt-3 mb-4">Who you pay the most</p>
+      <div className="flex items-start justify-between mb-4">
+        <div>
+          <h3 className="text-[15px] font-bold text-slate-800">Top suppliers</h3>
+          <p className="text-[12px] text-slate-500 mt-1">Who you pay the most</p>
+        </div>
+        <div className="relative w-[64px] h-[64px] shrink-0" aria-label={`Top 5 suppliers are ${supplierTopPercent}% of purchases`}>
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={[
+                  { name: 'Top 5', value: supplierTopPercent },
+                  { name: `Other ${supplierOtherCount}`, value: 100 - supplierTopPercent },
+                ]}
+                cx="50%" cy="50%" innerRadius={20} outerRadius={30}
+                paddingAngle={3} dataKey="value" nameKey="name"
+              >
+                <Cell fill="#2F6BED" />
+                <Cell fill="#E2E8F0" />
+              </Pie>
+              <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)", fontSize: "12px" }}
+                formatter={(v: unknown) => [`${Number(v ?? 0)}%`]} />
+            </PieChart>
+          </ResponsiveContainer>
+          <span className="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-[#2F6BED] pointer-events-none">
+            {supplierTopPercent}%
+          </span>
+        </div>
+      </div>
 
       <div className="space-y-4 flex-1">
         {topSuppliers.map((sup, i) => (
@@ -247,6 +412,36 @@ function TopSuppliersCard() {
 }
 
 // ─── Budget vs Actual ───
+
+function BudgetChart() {
+  const data = budgetLines.map(l => ({
+    name: l.category,
+    budget: l.budget,
+    actual: l.actual,
+  }))
+  return (
+    <div className="bg-white rounded-[20px] border border-[#ECEFF5] shadow-[0_6px_18px_rgba(16,24,40,.05)] p-6">
+      <h3 className="text-[15px] font-bold text-slate-800 mb-1">Budget vs actual at a glance</h3>
+      <p className="text-[12px] text-slate-500 mb-4">Planned vs spent per category</p>
+      <div className="h-[320px]">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={data} layout="vertical" margin={{ left: 8, right: 8 }}>
+            <XAxis type="number" stroke="#94a3b8" fontSize={11} tickLine={false} axisLine={false}
+              tickFormatter={(v: number) => `${Math.round(v / 1000)}k`} />
+            <YAxis type="category" dataKey="name" stroke="#64748b" fontSize={11}
+              tickLine={false} axisLine={false} width={130} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#f1f5f9" horizontal={false} />
+            <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)", fontSize: "12px" }}
+              formatter={(v: unknown) => [formatRs(Number(v ?? 0))]} />
+            <Legend wrapperStyle={{ fontSize: "12px" }} />
+            <Bar dataKey="budget" name="Budget" fill="#CBD5E1" radius={[0, 4, 4, 0]} barSize={9} />
+            <Bar dataKey="actual" name="Actual" fill="#2F6BED" radius={[0, 4, 4, 0]} barSize={9} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  )
+}
 
 function BudgetTable() {
   function variancePill(line: BudgetLine) {
@@ -304,20 +499,28 @@ function DeliveryCard() {
       <p className="text-[12px] text-slate-500 mt-1">{d.blendedCut}% blended cut · {formatRs(d.netReceived)} reached you</p>
 
       <div className="mt-5 space-y-3">
-        {d.platforms.map(p => (
-          <div key={p.name} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
-            <div className="flex items-center gap-2">
-              <span aria-hidden="true">{p.emoji}</span>
-              <div>
-                <span className="text-[13px] font-medium text-slate-700">{p.name}</span>
-                <p className="text-[11px] text-slate-400 tabular-nums">Gross {formatRs(p.gross)}</p>
+        {d.platforms.map((p, i) => {
+          const maxCommission = Math.max(...d.platforms.map(pl => pl.commission))
+          return (
+            <div key={p.name} className="p-3 rounded-xl bg-slate-50 border border-slate-100">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span aria-hidden="true">{p.emoji}</span>
+                  <div>
+                    <span className="text-[13px] font-medium text-slate-700">{p.name}</span>
+                    <p className="text-[11px] text-slate-400 tabular-nums">Gross {formatRs(p.gross)}</p>
+                  </div>
+                </div>
+                <span className="text-[13px] font-bold text-red-600 tabular-nums">
+                  −{formatRs(p.commission)} ({p.commissionPct}%)
+                </span>
+              </div>
+              <div className="mt-2 h-[5px] bg-slate-200/70 rounded-full overflow-hidden">
+                <AnimatedBar width={(p.commission / maxCommission) * 100} color="bg-red-400" delay={i * 120} />
               </div>
             </div>
-            <span className="text-[13px] font-bold text-red-600 tabular-nums">
-              −{formatRs(p.commission)} ({p.commissionPct}%)
-            </span>
-          </div>
-        ))}
+          )
+        })}
       </div>
     </div>
   )
@@ -337,13 +540,32 @@ function WastageCard() {
         <span className={isOverTarget ? 'text-red-600 font-semibold' : ''}>{d.foodCostPercent}%</span> of food cost · target under {d.target}%
       </p>
 
-      <div className="mt-5 space-y-2">
-        {d.items.map(item => (
-          <div key={item.name} className="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-none">
-            <span className="text-[13px] text-slate-600">{item.name}</span>
-            <span className="text-[13px] font-semibold text-slate-900 tabular-nums">{formatRs(item.amount)}</span>
-          </div>
-        ))}
+      <div className="mt-4 flex items-center gap-4">
+        <div className="w-[88px] h-[88px] shrink-0" aria-label="Wastage breakdown by item">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie data={d.items} cx="50%" cy="50%" innerRadius={26} outerRadius={40}
+                paddingAngle={3} dataKey="amount" nameKey="name">
+                <Cell fill="#EF4444" />
+                <Cell fill="#F97316" />
+                <Cell fill="#FBBF24" />
+              </Pie>
+              <Tooltip contentStyle={{ borderRadius: "10px", border: "none", boxShadow: "0 4px 16px -2px rgb(0 0 0 / 0.12)", fontSize: "12px" }}
+                formatter={(v: unknown) => [formatRs(Number(v ?? 0))]} />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+        <div className="flex-1 space-y-2">
+          {d.items.map((item, i) => (
+            <div key={item.name} className="flex items-center justify-between py-1 border-b border-slate-100 last:border-none">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <div className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: ['#EF4444', '#F97316', '#FBBF24'][i] }} aria-hidden="true" />
+                <span className="text-[12px] text-slate-600 truncate">{item.name}</span>
+              </div>
+              <span className="text-[12px] font-semibold text-slate-900 tabular-nums shrink-0 ml-2">{formatRs(item.amount)}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )
@@ -495,6 +717,9 @@ export default function ExpenseAnalyticsPage() {
       {/* ── Content ── */}
       <main className="max-w-[1240px] mx-auto px-6 py-8 space-y-10">
 
+        {/* Hero: total spend trend */}
+        <HeroSpendBanner />
+
         {/* 0 ─ Overall Expenses & Cash Flow (From Income vs Expense) */}
         <section>
           <SectionHeader title="Expenses & Cash Flow" subtitle="High-level breakdown of all expenses" />
@@ -531,7 +756,8 @@ export default function ExpenseAnalyticsPage() {
         {/* 4 ─ Budget vs Actual */}
         <section>
           <SectionHeader title="Budget vs actual" subtitle="How each category tracked against your monthly plan" />
-          <div className="mt-4">
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 mt-4 items-start">
+            <BudgetChart />
             <BudgetTable />
           </div>
         </section>

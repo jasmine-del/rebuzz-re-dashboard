@@ -7,9 +7,12 @@ import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import {
     Sparkles, ChefHat, TrendingUp, ArrowRight, Lightbulb,
-    AlertTriangle, Clock, Coffee, Search, CheckCircle2, Info, Users2, X, Wand2, RefreshCw, Undo2, RotateCcw
+    AlertTriangle, Clock, Coffee, Search, CheckCircle2, Info, Users2, X, Wand2, RefreshCw, RotateCcw, Star,
+    BadgePercent, HeartHandshake, CalendarDays, Send, ArrowUpRight, ArrowDownRight
 } from "lucide-react"
+import Link from "next/link"
 import { salesData, staffData } from "@/lib/mock-data"
+import { OCCASIONS, formatAdToBs } from "@/lib/bs-calendar"
 
 // ── Initial Data Definitions ──────────────────────────────────────────────────
 
@@ -243,6 +246,129 @@ const MORE_SALES_ALERTS = [
     { type: "info", message: "Customers ordering takeaway via QR codes spend 18% more on add-on appetizers." },
 ]
 
+const INITIAL_PRICING_INSIGHTS = [
+    {
+        id: "price-1",
+        item: "Steam MoMo",
+        emoji: "🥟",
+        current: 180,
+        suggested: 210,
+        direction: "raise",
+        impact: "+Rs 6,300/mo",
+        note: "Sells out by 7pm most days, and demand barely dipped after the last Rs 20 increase — a classic inelastic item. Rs 210 still undercuts nearby competitors.",
+        confidence: 91,
+    },
+    {
+        id: "price-2",
+        item: "Cold Brew",
+        emoji: "🧊",
+        current: 320,
+        suggested: 280,
+        direction: "drop",
+        impact: "+Rs 3,400/mo",
+        note: "Highly price-sensitive: units fell 31% after the last hike. Dropping to Rs 280 should recover the lost afternoon volume and more than pay for itself.",
+        confidence: 84,
+    },
+    {
+        id: "price-3",
+        item: "Cheese Garlic Naan",
+        emoji: "🫓",
+        current: 220,
+        suggested: 250,
+        direction: "raise",
+        impact: "+Rs 2,100/mo",
+        note: "An attach-rate item — it's ordered alongside mains and customers rarely check its price separately. Safe margin lift with near-zero volume risk.",
+        confidence: 88,
+    },
+]
+
+const MORE_PRICING_POOL = [
+    {
+        item: "Fresh Lemonade",
+        emoji: "🍋",
+        current: 150,
+        suggested: 180,
+        direction: "raise",
+        impact: "+Rs 1,800/mo",
+        note: "Summer demand spike incoming. The last two hot seasons showed zero volume loss at Rs 180.",
+        confidence: 86,
+    },
+    {
+        item: "Chicken Sizzler",
+        emoji: "🍳",
+        current: 650,
+        suggested: 620,
+        direction: "drop",
+        impact: "+Rs 2,600/mo",
+        note: "Sits just above a psychological price barrier. At Rs 620 it becomes the anchor dish that pulls in larger dinner groups.",
+        confidence: 79,
+    },
+]
+
+const INITIAL_RETENTION_INSIGHTS = [
+    {
+        id: "ret-1",
+        name: "Ramesh K.",
+        tag: "Regular · 2x/week",
+        lastVisit: "18 days ago",
+        avgSpend: "Rs 850/visit",
+        usual: "Cappuccino + Almond Croissant",
+        risk: "high",
+        suggestion: "Send a 'we miss you' message with a free pastry on his next coffee. Costs ~Rs 60, protects roughly Rs 6,800/mo of visits.",
+    },
+    {
+        id: "ret-2",
+        name: "Priya S.",
+        tag: "VIP · weekend groups",
+        lastVisit: "12 days ago",
+        avgSpend: "Rs 4,200/visit",
+        usual: "Family lunch, 6–8 covers",
+        risk: "medium",
+        suggestion: "Offer a reserved Cabin table for this Saturday. Her group bookings are among your best weekend margins.",
+    },
+    {
+        id: "ret-3",
+        name: "Blue Tower office crowd",
+        tag: "Lunch group · 5-6 pax",
+        lastVisit: "9 days ago",
+        avgSpend: "Rs 2,100/visit",
+        usual: "Thali set + Lassi round",
+        risk: "medium",
+        suggestion: "Their visits halved since the road construction started. A 10% office-lunch code sent via Viber could win the group back.",
+    },
+]
+
+const MORE_RETENTION_POOL = [
+    {
+        name: "Sujata M.",
+        tag: "Morning regular",
+        lastVisit: "21 days ago",
+        avgSpend: "Rs 420/visit",
+        usual: "Milk Tea + Sel Roti",
+        risk: "high",
+        suggestion: "She switched to a competitor after the tea price rise. A loyalty card (buy 5, get 1 free) usually wins back habitual morning customers.",
+    },
+    {
+        name: "College group (St. Xavier's)",
+        tag: "Evening snackers",
+        lastVisit: "14 days ago",
+        avgSpend: "Rs 1,300/visit",
+        usual: "Wai Wai Sadeko + Cold Drinks",
+        risk: "medium",
+        suggestion: "Exam season ended — they have free evenings again. A student combo posted on Instagram brings this table of 8 back.",
+    },
+]
+
+// One prep tip per festival id; fallback used for the rest
+const FESTIVAL_PREP_TIPS: Record<string, string> = {
+    dashain: "Family-feast season. Pre-stock meat and festive staples, plan a Dashain family platter, and lock staff leave rotas now — everyone asks at once.",
+    tihar: "Sweets and lights sell best: prep mithai gift boxes and evening deals, and decorate early — foot traffic follows the lights.",
+    chhath: "Riverside crowds mean early-morning trade. Open earlier, push warm drinks and fasting-friendly items.",
+    "new-year-bs": "Resolution season — launch the new menu and loyalty program while everyone is trying new places.",
+    holi: "High footfall, quick service wins. Push cold drinks, lassi, and grab-and-go snacks; protect furniture near entrances.",
+}
+const FESTIVAL_PREP_DEFAULT = "Festival foot traffic spikes. Prep a themed combo, schedule extra evening staff, and post the offer 3–4 days ahead."
+
 const MORE_STAFFING_RECS = [
     {
         title: "Sunday Brunch Surge (11am – 1pm)",
@@ -254,100 +380,134 @@ const MORE_STAFFING_RECS = [
     },
 ]
 
-interface StateSnapshot {
-  menuSuggestions: typeof INITIAL_MENU_SUGGESTIONS
-  slowItemInsights: typeof INITIAL_SLOW_ITEM_INSIGHTS
-  hourInsights: typeof INITIAL_HOUR_INSIGHTS
-  salesAlerts: typeof salesData.recommendations
-  staffingRecs: Array<{ title: string; message: string }>
-}
+const INITIAL_STAFFING_RECS = [
+    {
+        title: "Peak Overload (10am – 11am)",
+        message: `${staffData[0]?.name || "Lead staff"} handles 55 orders/hour alone during this window. Consider adding 1 additional staff member during this period.`,
+    },
+    {
+        title: "Evening surge (6pm – 7pm)",
+        message: "Evening team hit 42 orders/hour with only 2 staff. Recommend rotating a morning barista to cover this window.",
+    },
+    {
+        title: "Top Performer",
+        message: `${staffData[0]?.name || "Lead staff"} leads with ${staffData[0]?.orders || 140} orders at a fast fulfillment time. Consider a mentoring program.`,
+    },
+]
 
 export function AIInsightsSection() {
     const [menuSuggestions, setMenuSuggestions] = useState(INITIAL_MENU_SUGGESTIONS)
     const [slowItemInsights, setSlowItemInsights] = useState(INITIAL_SLOW_ITEM_INSIGHTS)
     const [hourInsights, setHourInsights] = useState(INITIAL_HOUR_INSIGHTS)
     const [salesAlerts, setSalesAlerts] = useState(salesData.recommendations)
-    const [staffingRecs, setStaffingRecs] = useState([
-        {
-            title: "Peak Overload (10am – 11am)",
-            message: `${staffData[0]?.name || "Lead staff"} handles 55 orders/hour alone during this window. Consider adding 1 additional staff member during this period.`,
-        },
-        {
-            title: "Evening surge (6pm – 7pm)",
-            message: "Evening team hit 42 orders/hour with only 2 staff. Recommend rotating a morning barista to cover this window.",
-        },
-        {
-            title: "Top Performer",
-            message: `${staffData[0]?.name || "Lead staff"} leads with ${staffData[0]?.orders || 140} orders at a fast fulfillment time. Consider a mentoring program.`,
-        },
-    ])
+    const [staffingRecs, setStaffingRecs] = useState(INITIAL_STAFFING_RECS)
 
-    const [history, setHistory] = useState<StateSnapshot[]>([])
+    const [pricingInsights, setPricingInsights] = useState(INITIAL_PRICING_INSIGHTS)
+    const [retentionInsights, setRetentionInsights] = useState(INITIAL_RETENTION_INSIGHTS)
 
     const [suggestionSearch, setSuggestionSearch] = useState("")
     const [suggestionDifficulty, setSuggestionDifficulty] = useState<"All" | "Easy" | "Medium" | "Hard">("All")
     const [toastMessage, setToastMessage] = useState<string | null>(null)
     const [poolIndex, setPoolIndex] = useState(0)
 
-    // Save current snapshot into history before mutating state
-    const pushHistory = () => {
-        setHistory((prev) => [
-            {
-                menuSuggestions,
-                slowItemInsights,
-                hourInsights,
-                salesAlerts,
-                staffingRecs,
-            },
-            ...prev.slice(0, 10), // keep up to 10 history steps
-        ])
+    // Upcoming festivals from the BS calendar, with countdowns; revealed 3 at a time
+    const [festivalCount, setFestivalCount] = useState(3)
+    const allUpcomingFestivals = useMemo(() => {
+        const today = new Date()
+        today.setHours(0, 0, 0, 0)
+        return OCCASIONS
+            .map((occ) => ({ occ, ...occ.getDates() }))
+            .filter((f) => new Date(f.startDate + "T00:00:00") >= today)
+            .sort((a, b) => a.startDate.localeCompare(b.startDate))
+            .map((f) => ({
+                ...f,
+                daysUntil: Math.round((new Date(f.startDate + "T00:00:00").getTime() - today.getTime()) / 86400000),
+            }))
+    }, [])
+    const upcomingFestivals = allUpcomingFestivals.slice(0, festivalCount)
+    // shortlist is keyed by idea name so it survives regenerate/reset cycles
+    const [shortlisted, setShortlisted] = useState<string[]>([])
+
+    const toggleShortlist = (idea: string) => {
+        setShortlisted((prev) =>
+            prev.includes(idea) ? prev.filter((i) => i !== idea) : [...prev, idea]
+        )
     }
 
-    const handleUndo = () => {
-        if (history.length === 0) return
-        const [previous, ...rest] = history
-        setMenuSuggestions(previous.menuSuggestions)
-        setSlowItemInsights(previous.slowItemInsights)
-        setHourInsights(previous.hourInsights)
-        setSalesAlerts(previous.salesAlerts)
-        setStaffingRecs(previous.staffingRecs)
-        setHistory(rest)
-        triggerToast("Restored previous AI insights view")
+    // Banner stats: live counts + estimated weekly uplift across menu ideas
+    const totalInsights =
+        menuSuggestions.length + slowItemInsights.length + hourInsights.length +
+        salesAlerts.length + staffingRecs.length + pricingInsights.length +
+        retentionInsights.length + upcomingFestivals.length
+    const weeklyUplift = menuSuggestions.reduce((sum, s) => {
+        const m = s.estimatedRevenue.match(/[\d,]+/)
+        return sum + (m ? parseInt(m[0].replace(/,/g, ""), 10) : 0)
+    }, 0)
+
+    const triggerToast = (msg: string) => {
+        setToastMessage(msg)
+        setTimeout(() => setToastMessage(null), 3000)
     }
 
     const handleResetAll = () => {
-        pushHistory()
         setMenuSuggestions(INITIAL_MENU_SUGGESTIONS)
         setSlowItemInsights(INITIAL_SLOW_ITEM_INSIGHTS)
         setHourInsights(INITIAL_HOUR_INSIGHTS)
         setSalesAlerts(salesData.recommendations)
-        setStaffingRecs([
-            {
-                title: "Peak Overload (10am – 11am)",
-                message: `${staffData[0]?.name || "Lead staff"} handles 55 orders/hour alone during this window. Consider adding 1 additional staff member during this period.`,
-            },
-            {
-                title: "Evening surge (6pm – 7pm)",
-                message: "Evening team hit 42 orders/hour with only 2 staff. Recommend rotating a morning barista to cover this window.",
-            },
-            {
-                title: "Top Performer",
-                message: `${staffData[0]?.name || "Lead staff"} leads with ${staffData[0]?.orders || 140} orders at a fast fulfillment time. Consider a mentoring program.`,
-            },
-        ])
+        setStaffingRecs(INITIAL_STAFFING_RECS)
+        setPricingInsights(INITIAL_PRICING_INSIGHTS)
+        setRetentionInsights(INITIAL_RETENTION_INSIGHTS)
+        setFestivalCount(3)
         setSuggestionSearch("")
         setSuggestionDifficulty("All")
-        triggerToast("Reset to original AI insights")
+        triggerToast("Reset to default AI insights")
     }
 
-    const triggerToast = (msg: string) => {
-        setToastMessage(msg)
-        setTimeout(() => setToastMessage(null), 4000)
+    // PER-SECTION RESET HANDLERS
+    const handleResetMenu = () => {
+        setMenuSuggestions(INITIAL_MENU_SUGGESTIONS)
+        setSuggestionSearch("")
+        setSuggestionDifficulty("All")
+        triggerToast("Menu suggestions reset to defaults")
+    }
+
+    const handleResetSlow = () => {
+        setSlowItemInsights(INITIAL_SLOW_ITEM_INSIGHTS)
+        triggerToast("Slow item insights reset to defaults")
+    }
+
+    const handleResetHour = () => {
+        setHourInsights(INITIAL_HOUR_INSIGHTS)
+        triggerToast("Hour-by-hour playbook reset to defaults")
+    }
+
+    const handleResetPricing = () => {
+        setPricingInsights(INITIAL_PRICING_INSIGHTS)
+        triggerToast("Pricing opportunities reset to defaults")
+    }
+
+    const handleResetSales = () => {
+        setSalesAlerts(salesData.recommendations)
+        triggerToast("Sales recommendations reset to defaults")
+    }
+
+    const handleResetRetention = () => {
+        setRetentionInsights(INITIAL_RETENTION_INSIGHTS)
+        triggerToast("Retention radar reset to defaults")
+    }
+
+    const handleResetStaffing = () => {
+        setStaffingRecs(INITIAL_STAFFING_RECS)
+        triggerToast("Staffing recommendations reset to defaults")
+    }
+
+    const handleResetFestivals = () => {
+        setFestivalCount(3)
+        triggerToast("Festival prep reset to defaults")
     }
 
     // INSTANT GENERATE ALL AI INSIGHTS
     const handleGenerateMoreAll = () => {
-        pushHistory()
         setSuggestionSearch("")
         setSuggestionDifficulty("All")
 
@@ -365,6 +525,14 @@ export function AIInsightsSection() {
         }
         const nextAlert = MORE_SALES_ALERTS[poolIndex % MORE_SALES_ALERTS.length]
         const nextStaff = MORE_STAFFING_RECS[poolIndex % MORE_STAFFING_RECS.length]
+        const nextPricing = {
+            id: `price-gen-${Date.now()}`,
+            ...MORE_PRICING_POOL[poolIndex % MORE_PRICING_POOL.length],
+        }
+        const nextRetention = {
+            id: `ret-gen-${Date.now()}`,
+            ...MORE_RETENTION_POOL[poolIndex % MORE_RETENTION_POOL.length],
+        }
 
         setPoolIndex((prev) => prev + 1)
 
@@ -372,17 +540,18 @@ export function AIInsightsSection() {
         setSlowItemInsights((prev) => [nextSlow, ...prev])
         setHourInsights((prev) => [nextHour, ...prev])
         setSalesAlerts((prev) => [nextAlert, ...prev])
+        setPricingInsights((prev) => [nextPricing, ...prev])
+        setRetentionInsights((prev) => [nextRetention, ...prev])
         setStaffingRecs((prev) => [
             { title: nextStaff.title, message: nextStaff.message },
             ...prev,
         ])
 
-        triggerToast("✨ Generated new AI insights across all categories!")
+        triggerToast("✨ Generated new AI insights across all categories")
     }
 
     // INSTANT GENERATE MORE MENU SUGGESTIONS ONLY
     const handleGenerateMoreMenu = () => {
-        pushHistory()
         setSuggestionSearch("")
         setSuggestionDifficulty("All")
 
@@ -393,12 +562,11 @@ export function AIInsightsSection() {
         setPoolIndex((prev) => prev + 1)
         setMenuSuggestions((prev) => [nextMenu, ...prev])
 
-        triggerToast(`✨ Generated menu idea: ${nextMenu.idea}`)
+        triggerToast(`✨ Added menu idea: ${nextMenu.idea}`)
     }
 
     // INSTANT GENERATE MORE SLOW ITEM INSIGHTS ONLY
     const handleGenerateMoreSlow = () => {
-        pushHistory()
         const nextSlow = {
             id: `slow-gen-${Date.now()}`,
             ...MORE_SLOW_POOL[(poolIndex + 2) % MORE_SLOW_POOL.length],
@@ -406,39 +574,95 @@ export function AIInsightsSection() {
         setPoolIndex((prev) => prev + 1)
         setSlowItemInsights((prev) => [nextSlow, ...prev])
 
-        triggerToast(`✨ Generated slow item strategy for: ${nextSlow.item}`)
+        triggerToast(`✨ Added slow fix: ${nextSlow.item}`)
+    }
+
+    // PER-SECTION GENERATE HANDLERS
+    const handleGenerateMoreHour = () => {
+        const nextHour = {
+            id: `hour-gen-${Date.now()}`,
+            ...MORE_HOUR_POOL[poolIndex % MORE_HOUR_POOL.length],
+        }
+        setPoolIndex((prev) => prev + 1)
+        setHourInsights((prev) => [nextHour, ...prev])
+        triggerToast(`✨ Added hour insight: ${nextHour.time} ${nextHour.label}`)
+    }
+
+    const handleGenerateMorePricing = () => {
+        const nextPricing = {
+            id: `price-gen-${Date.now()}`,
+            ...MORE_PRICING_POOL[poolIndex % MORE_PRICING_POOL.length],
+        }
+        setPoolIndex((prev) => prev + 1)
+        setPricingInsights((prev) => [nextPricing, ...prev])
+        triggerToast(`✨ Added pricing opportunity: ${nextPricing.item}`)
+    }
+
+    const handleGenerateMoreSales = () => {
+        const nextAlert = MORE_SALES_ALERTS[poolIndex % MORE_SALES_ALERTS.length]
+        setPoolIndex((prev) => prev + 1)
+        setSalesAlerts((prev) => [nextAlert, ...prev])
+        triggerToast("✨ Added a new sales recommendation")
+    }
+
+    const handleGenerateMoreRetention = () => {
+        const nextRetention = {
+            id: `ret-gen-${Date.now()}`,
+            ...MORE_RETENTION_POOL[poolIndex % MORE_RETENTION_POOL.length],
+        }
+        setPoolIndex((prev) => prev + 1)
+        setRetentionInsights((prev) => [nextRetention, ...prev])
+        triggerToast(`✨ Added retention insight: ${nextRetention.name}`)
+    }
+
+    const handleGenerateMoreStaffing = () => {
+        const nextStaff = MORE_STAFFING_RECS[poolIndex % MORE_STAFFING_RECS.length]
+        setPoolIndex((prev) => prev + 1)
+        setStaffingRecs((prev) => [{ title: nextStaff.title, message: nextStaff.message }, ...prev])
+        triggerToast(`✨ Added staffing recommendation: ${nextStaff.title}`)
+    }
+
+    const handleShowMoreFestivals = () => {
+        setFestivalCount((prev) => Math.min(prev + 3, allUpcomingFestivals.length))
+        triggerToast("✨ Showing more upcoming festivals")
     }
 
     // INDIVIDUAL CARD DISMISS HANDLERS
     const handleRemoveMenuCard = (id: string, idea: string) => {
-        pushHistory()
         setMenuSuggestions((prev) => prev.filter((s) => s.id !== id && s.idea !== idea))
-        triggerToast(`Removed "${idea}" suggestion`)
     }
 
     const handleRemoveSlowCard = (id: string, item: string) => {
-        pushHistory()
         setSlowItemInsights((prev) => prev.filter((s) => s.id !== id && s.item !== item))
-        triggerToast(`Removed "${item}" slow insight`)
     }
 
     const handleRemoveHourCard = (id: string, time: string) => {
-        pushHistory()
         setHourInsights((prev) => prev.filter((h) => h.id !== id && h.time !== time))
-        triggerToast(`Removed ${time} hour insight`)
     }
 
     const handleRemoveSalesAlert = (idx: number) => {
-        pushHistory()
         setSalesAlerts((prev) => prev.filter((_, i) => i !== idx))
-        triggerToast("Removed sales alert")
     }
 
     const handleRemoveStaffRec = (idx: number) => {
-        pushHistory()
         setStaffingRecs((prev) => prev.filter((_, i) => i !== idx))
-        triggerToast("Removed staffing suggestion")
     }
+
+    const handleRemovePricing = (id: string) => {
+        setPricingInsights((prev) => prev.filter((p) => p.id !== id))
+    }
+
+    const handleRemoveRetention = (id: string) => {
+        setRetentionInsights((prev) => prev.filter((r) => r.id !== id))
+    }
+
+    const isModified =
+        menuSuggestions.length !== INITIAL_MENU_SUGGESTIONS.length ||
+        slowItemInsights.length !== INITIAL_SLOW_ITEM_INSIGHTS.length ||
+        hourInsights.length !== INITIAL_HOUR_INSIGHTS.length ||
+        salesAlerts.length !== salesData.recommendations.length ||
+        pricingInsights.length !== INITIAL_PRICING_INSIGHTS.length ||
+        retentionInsights.length !== INITIAL_RETENTION_INSIGHTS.length
 
     const filteredSuggestions = useMemo(() => {
         const q = suggestionSearch.trim().toLowerCase()
@@ -456,102 +680,86 @@ export function AIInsightsSection() {
     }, [menuSuggestions, suggestionSearch, suggestionDifficulty])
 
     return (
-        <div className="space-y-10">
-            {/* Toast Banner for Instant Feedback & Undo */}
+        <div className="space-y-8">
+            {/* Minimalist Toast Banner */}
             {toastMessage && (
-                <div className="bg-gradient-to-r from-violet-800 to-slate-900 text-white px-5 py-3.5 rounded-2xl shadow-xl flex items-center justify-between gap-4 animate-in fade-in slide-in-from-top-3 duration-200">
-                    <div className="flex items-center gap-3 font-semibold text-sm">
-                        <Sparkles className="h-5 w-5 text-amber-300 shrink-0" />
-                        <span>{toastMessage}</span>
-                    </div>
-
-                    <div className="flex items-center gap-3">
-                        {history.length > 0 && (
-                            <button
-                                onClick={handleUndo}
-                                className="bg-white/20 hover:bg-white/30 text-white text-xs px-3 py-1.5 rounded-lg font-bold flex items-center gap-1.5 transition-all"
-                            >
-                                <Undo2 className="h-3.5 w-3.5" />
-                                <span>Undo</span>
-                            </button>
-                        )}
-                        <button
-                            onClick={() => setToastMessage(null)}
-                            className="text-xs text-slate-300 hover:text-white underline font-medium"
-                        >
-                            Dismiss
-                        </button>
-                    </div>
+                <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-3 text-xs font-medium border border-slate-700 animate-in fade-in slide-in-from-bottom-2 duration-200">
+                    <Sparkles className="h-4 w-4 text-violet-400 shrink-0" />
+                    <span>{toastMessage}</span>
                 </div>
             )}
 
-            {/* Top Global AI Action Bar */}
-            <div className="bg-gradient-to-r from-violet-900 via-purple-900 to-slate-900 p-6 rounded-3xl text-white shadow-xl flex flex-col md:flex-row items-start md:items-center justify-between gap-5 border border-violet-800/40">
+            {/* Clean Minimalist AI Banner */}
+            <div className="bg-gradient-to-r from-slate-900 to-slate-800 p-6 rounded-2xl text-white shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border border-slate-700/50">
                 <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                        <Badge className="bg-violet-500/30 text-violet-200 border-violet-400/30 text-xs px-3 py-1 rounded-full font-bold">
-                            AI Co-Pilot Active
-                        </Badge>
-                        <span className="text-xs text-slate-300 font-medium">Real-time revenue optimizer</span>
+                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                        <span className="text-xs text-slate-300 font-semibold uppercase tracking-wider">AI Co-Pilot</span>
                     </div>
-                    <h3 className="text-xl font-black text-white tracking-tight">
-                        Generate Complete Restaurant Insights
+                    <h3 className="text-lg font-bold text-white tracking-tight">
+                        Smart Revenue Insights
                     </h3>
-                    <p className="text-xs text-slate-300 max-w-xl leading-relaxed">
-                        Instantly refresh all AI recommendations — including high-margin menu creations, slow item fixes, peak hour playbooks, and staffing alerts.
+                    <p className="text-xs text-slate-300 max-w-xl">
+                        AI-generated recommendations for menu items, slow hours, pricing, and floor staffing.
                     </p>
+                    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-2">
+                        <div className="flex items-baseline gap-1.5">
+                            <span className="text-base font-bold text-white">{totalInsights}</span>
+                            <span className="text-[11px] text-slate-400 font-medium">active insights</span>
+                        </div>
+                        <div className="flex items-baseline gap-1.5">
+                            <span className="text-base font-bold text-emerald-400">Rs {weeklyUplift.toLocaleString("en-IN")}/wk</span>
+                            <span className="text-[11px] text-slate-400 font-medium">est. menu uplift</span>
+                        </div>
+                        <div className="flex items-baseline gap-1.5">
+                            <span className="text-base font-bold text-amber-300">{shortlisted.length}</span>
+                            <span className="text-[11px] text-slate-400 font-medium">shortlisted</span>
+                        </div>
+                    </div>
                 </div>
 
-                <div className="flex items-center gap-2.5 shrink-0 flex-wrap">
-                    {history.length > 0 && (
+                <div className="flex items-center gap-2.5 shrink-0">
+                    {isModified && (
                         <Button
-                            onClick={handleUndo}
-                            variant="outline"
-                            className="bg-white/10 hover:bg-white/20 text-white border-white/20 font-semibold rounded-2xl py-6 px-4 flex items-center gap-2"
+                            onClick={handleResetAll}
+                            variant="ghost"
+                            className="text-slate-300 hover:text-white hover:bg-slate-800 text-xs font-semibold px-3 py-2 h-9 flex items-center gap-1.5"
+                            title="Reset to default items"
                         >
-                            <Undo2 className="h-4 w-4" />
-                            <span>Undo</span>
+                            <RotateCcw className="h-3.5 w-3.5" />
+                            <span>Reset</span>
                         </Button>
                     )}
 
                     <Button
-                        onClick={handleResetAll}
-                        variant="outline"
-                        className="bg-white/10 hover:bg-white/20 text-white border-white/20 font-semibold rounded-2xl py-6 px-4 flex items-center gap-2"
-                        title="Reset to default suggestions"
-                    >
-                        <RotateCcw className="h-4 w-4" />
-                        <span>Reset</span>
-                    </Button>
-
-                    <Button
                         onClick={handleGenerateMoreAll}
-                        className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-bold px-6 py-6 rounded-2xl shadow-lg shadow-emerald-900/30 transition-all hover:scale-[1.02] active:scale-[0.98] flex items-center gap-2.5"
+                        className="bg-violet-600 hover:bg-violet-700 text-white font-semibold text-xs px-4 py-2 h-9 rounded-lg shadow-sm flex items-center gap-2 transition-colors"
                     >
-                        <Wand2 className="h-5 w-5 text-white" />
-                        <span>Generate All AI Insights</span>
+                        <Wand2 className="h-3.5 w-3.5" />
+                        <span>Generate More Insights</span>
                     </Button>
                 </div>
             </div>
 
             {/* ── AI Menu Suggestions ── */}
             <section>
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
-                    <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-violet-500 to-purple-600 flex items-center justify-center shadow-md shadow-violet-200">
-                            <Sparkles className="h-5 w-5 text-white" />
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                    <div className="flex items-center gap-2.5">
+                        <div className="h-8 w-8 rounded-lg bg-violet-100 text-violet-700 flex items-center justify-center font-bold">
+                            <Sparkles className="h-4 w-4" />
                         </div>
                         <div>
-                            <h3 className="text-xl font-bold text-slate-900">AI Menu Suggestions</h3>
-                            <p className="text-sm text-slate-500">Smart new ideas derived from your best-sellers</p>
+                            <h3 className="text-base font-bold text-slate-900">AI Menu Suggestions</h3>
+                            <p className="text-xs text-slate-500">Smart recipes derived from best-sellers</p>
                         </div>
                     </div>
-                    <div className="flex flex-wrap items-center gap-3">
+
+                    <div className="flex flex-wrap items-center gap-2.5">
                         <div className="relative">
-                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                             <Input
-                                placeholder="Search ideas or ingredients..."
-                                className="pl-9 pr-8 w-[240px] bg-white border-slate-200 focus-visible:ring-violet-500"
+                                placeholder="Search menu ideas..."
+                                className="pl-8 pr-7 h-8 w-[200px] text-xs bg-white border-slate-200 focus-visible:ring-violet-500"
                                 value={suggestionSearch}
                                 onChange={(e) => setSuggestionSearch(e.target.value)}
                             />
@@ -559,314 +767,613 @@ export function AIInsightsSection() {
                                 <button
                                     type="button"
                                     onClick={() => setSuggestionSearch("")}
-                                    aria-label="Clear search"
-                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors"
+                                    className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
                                 >
-                                    <X className="h-4 w-4" />
+                                    <X className="h-3.5 w-3.5" />
                                 </button>
                             )}
                         </div>
-                        <div className="flex bg-slate-100 p-1 rounded-lg border border-slate-200">
+
+                        <div className="flex bg-slate-100 p-0.5 rounded-lg border border-slate-200">
                             {["All", "Easy", "Medium", "Hard"].map((d) => (
                                 <button
                                     key={d}
                                     onClick={() => setSuggestionDifficulty(d as "All" | "Easy" | "Medium" | "Hard")}
-                                    className={"px-3 py-1.5 text-xs font-semibold rounded-md transition-all " + (suggestionDifficulty === d ? "bg-white text-violet-700 shadow-sm" : "text-slate-500 hover:text-slate-700 hover:bg-slate-200/50")}
+                                    className={"px-2.5 py-1 text-[11px] font-medium rounded-md transition-all " + (suggestionDifficulty === d ? "bg-white text-violet-700 shadow-2xs font-semibold" : "text-slate-500 hover:text-slate-700")}
                                 >
                                     {d}
                                 </button>
                             ))}
                         </div>
 
-                        {menuSuggestions.length > INITIAL_MENU_SUGGESTIONS.length && (
+                        {menuSuggestions !== INITIAL_MENU_SUGGESTIONS && (
                             <Button
-                                onClick={() => {
-                                    pushHistory()
-                                    setMenuSuggestions(INITIAL_MENU_SUGGESTIONS)
-                                    triggerToast("Reset menu suggestions to default")
-                                }}
-                                variant="outline"
-                                className="border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-semibold"
+                                onClick={handleResetMenu}
+                                variant="ghost"
+                                className="h-8 text-slate-500 hover:text-slate-700 hover:bg-slate-100 text-xs font-semibold flex items-center gap-1.5"
+                                title="Reset to default items"
                             >
-                                Reset Menu ({menuSuggestions.length})
+                                <RotateCcw className="h-3.5 w-3.5" />
+                                <span>Reset</span>
                             </Button>
                         )}
 
                         <Button
                             onClick={handleGenerateMoreMenu}
-                            className="bg-violet-600 hover:bg-violet-700 text-white shadow-md shadow-violet-200 font-semibold active:scale-95 transition-transform"
+                            variant="outline"
+                            className="h-8 border-violet-200 text-violet-700 hover:bg-violet-50 text-xs font-semibold flex items-center gap-1.5"
                         >
-                            <Wand2 className="h-4 w-4 mr-2" />
-                            Generate More Ideas
+                            <Wand2 className="h-3.5 w-3.5" />
+                            <span>Generate More</span>
                         </Button>
                     </div>
                 </div>
 
-                {(suggestionSearch.trim() !== "" || suggestionDifficulty !== "All") && (
-                    <p className="text-xs text-slate-500 mb-4">
-                        Showing <span className="font-semibold text-slate-700">{filteredSuggestions.length}</span> of {menuSuggestions.length} ideas
-                        {suggestionSearch.trim() !== "" && <> for “<span className="font-semibold text-slate-700">{suggestionSearch.trim()}</span>”</>}
-                    </p>
-                )}
-
                 {filteredSuggestions.length === 0 ? (
-                    <div className="text-center py-12 bg-slate-50 rounded-2xl border border-slate-200 border-dashed">
-                        <p className="text-slate-500 font-medium">No ideas match your search.</p>
+                    <div className="text-center py-10 bg-slate-50 rounded-xl border border-slate-200 border-dashed">
+                        <p className="text-xs text-slate-500 font-medium">No ideas match search.</p>
                         <button
                             type="button"
                             onClick={() => { setSuggestionSearch(""); setSuggestionDifficulty("All") }}
-                            className="mt-3 text-sm font-semibold text-violet-600 hover:text-violet-800 transition-colors"
+                            className="mt-2 text-xs font-semibold text-violet-600 hover:text-violet-800"
                         >
-                            Clear search &amp; filters
+                            Clear search
                         </button>
                     </div>
                 ) : (
-                    <div className="grid gap-5 lg:grid-cols-3">
-                        {filteredSuggestions.map((suggestion) => (
-                            <Card key={suggestion.id || suggestion.idea} className="group relative overflow-hidden bg-white border-slate-200 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300">
-                                {/* Dismiss / Remove Button */}
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {filteredSuggestions.map((suggestion) => {
+                            const isShortlisted = shortlisted.includes(suggestion.idea)
+                            return (
+                            <Card key={suggestion.id || suggestion.idea} className={"group relative bg-white shadow-2xs hover:shadow-md transition-all " +
+                                (isShortlisted ? "border-amber-300 ring-2 ring-amber-200/60" : "border-slate-200")}>
+                                {/* Shortlist + Dismiss */}
+                                <button
+                                    onClick={() => toggleShortlist(suggestion.idea)}
+                                    title={isShortlisted ? "Remove from shortlist" : "Shortlist this idea"}
+                                    className={"absolute top-2.5 right-9 z-10 p-1 rounded-md transition-colors " +
+                                        (isShortlisted ? "text-amber-500 hover:text-amber-600" : "text-slate-300 hover:text-amber-500 hover:bg-slate-100")}
+                                >
+                                    <Star className={"w-3.5 h-3.5 " + (isShortlisted ? "fill-current" : "")} />
+                                </button>
                                 <button
                                     onClick={() => handleRemoveMenuCard(suggestion.id || "", suggestion.idea)}
-                                    title="Remove this suggestion"
-                                    className="absolute top-3 right-3 z-20 w-6 h-6 rounded-full bg-slate-100/80 hover:bg-rose-100 text-slate-400 hover:text-rose-600 flex items-center justify-center transition-colors"
+                                    title="Remove item"
+                                    className="absolute top-2.5 right-2.5 z-10 p-1 text-slate-300 hover:text-slate-600 hover:bg-slate-100 rounded-md transition-colors"
                                 >
                                     <X className="w-3.5 h-3.5" />
                                 </button>
 
-                                <div className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-violet-500 via-purple-500 to-indigo-500 opacity-80 group-hover:opacity-100 transition-opacity" />
-                                <div className="absolute inset-0 bg-gradient-to-b from-violet-50/50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
-                                <CardHeader className="pb-3 pt-5 relative z-10 pr-10">
-                                    <div className="flex items-start justify-between gap-3 mb-2">
-                                        <div className="flex items-center gap-3">
-                                            <div className="h-12 w-12 rounded-2xl bg-violet-50 flex items-center justify-center text-2xl shadow-inner border border-violet-100/50 group-hover:scale-105 transition-transform">
-                                                {suggestion.emoji}
-                                            </div>
-                                            <div>
-                                                <CardTitle className="text-base leading-tight group-hover:text-violet-700 transition-colors">
-                                                    {suggestion.idea}
-                                                </CardTitle>
-                                                <div className="flex items-center gap-1.5 mt-1.5">
-                                                    <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100 border-none font-bold shadow-sm text-[10px]">
-                                                        {suggestion.estimatedRevenue}
-                                                    </Badge>
-                                                    <Badge variant="outline" className="text-slate-500 border-slate-200 bg-white shadow-sm text-[10px]">
-                                                        {suggestion.difficulty}
-                                                    </Badge>
-                                                </div>
+                                <CardHeader className="pb-2 pt-4 px-4">
+                                    <div className="flex items-start gap-3 pr-6">
+                                        <div className="h-10 w-10 rounded-xl bg-violet-50 flex items-center justify-center text-xl shrink-0 border border-violet-100/50">
+                                            {suggestion.emoji}
+                                        </div>
+                                        <div>
+                                            <CardTitle className="text-sm font-bold text-slate-900 leading-snug group-hover:text-violet-700 transition-colors">
+                                                {suggestion.idea}
+                                            </CardTitle>
+                                            <div className="flex items-center gap-1.5 mt-1">
+                                                <Badge className="bg-emerald-100 text-emerald-800 border-none font-bold text-[10px] px-1.5 py-0">
+                                                    {suggestion.estimatedRevenue}
+                                                </Badge>
+                                                <Badge variant="outline" className="text-slate-500 border-slate-200 text-[10px] px-1.5 py-0">
+                                                    {suggestion.difficulty}
+                                                </Badge>
                                             </div>
                                         </div>
-                                        <Badge className="bg-gradient-to-r from-violet-600 to-purple-600 text-white border-none shadow-sm shrink-0 text-[10px]">
-                                            {suggestion.confidence}% match
-                                        </Badge>
                                     </div>
                                 </CardHeader>
-                                <CardContent className="space-y-4 relative z-10">
-                                    <p className="text-sm text-slate-600 leading-relaxed">{suggestion.reasoning}</p>
-                                    <div className="bg-slate-50/80 rounded-xl p-3.5 border border-slate-100 group-hover:border-violet-100 transition-colors">
-                                        <div className="flex items-center gap-2 mb-2.5">
-                                            <ChefHat className="h-4 w-4 text-violet-500" />
-                                            <span className="text-xs font-bold text-slate-700 tracking-wide">INGREDIENTS</span>
+
+                                <CardContent className="space-y-3 px-4 pb-4 pt-1 text-xs">
+                                    <p className="text-slate-600 leading-relaxed">{suggestion.reasoning}</p>
+
+                                    {/* AI confidence meter */}
+                                    <div className="space-y-1">
+                                        <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                            <span>AI confidence</span>
+                                            <span className="text-violet-600">{suggestion.confidence}%</span>
                                         </div>
-                                        <div className="flex flex-wrap gap-1.5">
+                                        <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                                            <div
+                                                className="h-full rounded-full bg-linear-to-r from-violet-400 to-violet-600"
+                                                style={{ width: suggestion.confidence + "%" }}
+                                            />
+                                        </div>
+                                    </div>
+
+                                    <div className="bg-slate-50 rounded-lg p-2.5 border border-slate-100 space-y-1">
+                                        <div className="flex items-center gap-1.5 font-bold text-[10px] text-slate-500 uppercase tracking-wider">
+                                            <ChefHat className="h-3 w-3 text-violet-500" />
+                                            <span>Ingredients</span>
+                                        </div>
+                                        <div className="flex flex-wrap gap-1">
                                             {suggestion.ingredients.map((ing) => (
-                                                <span key={ing} className="text-xs bg-white border border-slate-200 shadow-sm rounded-md px-2 py-1 text-slate-600 font-medium group-hover:border-violet-200 transition-colors">
+                                                <span key={ing} className="bg-white border border-slate-200 rounded px-1.5 py-0.5 text-[11px] text-slate-600">
                                                     {ing}
                                                 </span>
                                             ))}
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-2 text-xs font-medium text-violet-600 bg-violet-50 p-2.5 rounded-lg border border-violet-100/50">
-                                        <TrendingUp className="h-4 w-4 text-violet-500" />
-                                        <span>Triggered by <span className="font-bold">{suggestion.trigger}</span> demand spike</span>
-                                    </div>
                                 </CardContent>
                             </Card>
-                        ))}
+                            )
+                        })}
                     </div>
                 )}
             </section>
 
             {/* ── Slow Item Insights ── */}
-            <section className="space-y-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                        <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-rose-500 to-orange-500 flex items-center justify-center shadow-md shadow-rose-200">
-                            <AlertTriangle className="h-5 w-5 text-white" />
+            <section className="space-y-4">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                        <div className="h-8 w-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center font-bold">
+                            <AlertTriangle className="h-4 w-4" />
                         </div>
                         <div>
-                            <h3 className="text-xl font-bold text-slate-900">Slow Item Insights</h3>
-                            <p className="text-sm text-slate-500">Actionable fixes for your underperforming menu items</p>
+                            <h3 className="text-base font-bold text-slate-900">Slow Item Insights</h3>
+                            <p className="text-xs text-slate-500">Fixes for underperforming items</p>
                         </div>
                     </div>
 
                     <div className="flex items-center gap-2">
-                        {slowItemInsights.length > INITIAL_SLOW_ITEM_INSIGHTS.length && (
+                        {slowItemInsights !== INITIAL_SLOW_ITEM_INSIGHTS && (
                             <Button
-                                onClick={() => {
-                                    pushHistory()
-                                    setSlowItemInsights(INITIAL_SLOW_ITEM_INSIGHTS)
-                                    triggerToast("Reset slow item fixes")
-                                }}
-                                variant="outline"
-                                className="border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-semibold"
+                                onClick={handleResetSlow}
+                                variant="ghost"
+                                className="h-8 text-slate-500 hover:text-slate-700 hover:bg-slate-100 text-xs font-semibold flex items-center gap-1.5"
+                                title="Reset to default items"
                             >
-                                Reset ({slowItemInsights.length})
+                                <RotateCcw className="h-3.5 w-3.5" />
+                                <span>Reset</span>
                             </Button>
                         )}
+
                         <Button
                             onClick={handleGenerateMoreSlow}
                             variant="outline"
-                            className="border-rose-200 text-rose-700 hover:bg-rose-50 font-semibold shadow-xs flex items-center gap-2"
+                            className="h-8 border-rose-200 text-rose-700 hover:bg-rose-50 text-xs font-semibold flex items-center gap-1.5"
                         >
-                            <RefreshCw className="h-4 w-4 text-rose-500" />
-                            <span>Generate More Slow Fixes</span>
+                            <RefreshCw className="h-3.5 w-3.5" />
+                            <span>Generate More</span>
                         </Button>
                     </div>
                 </div>
 
-                <div className="grid gap-4 lg:grid-cols-3">
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {slowItemInsights.map((insight) => (
-                        <div key={insight.id || insight.item} className="group relative bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 overflow-hidden">
-                            {/* Dismiss Button */}
+                        <div key={insight.id || insight.item} className="group relative bg-white rounded-xl border border-slate-200 p-4 shadow-2xs hover:shadow-md transition-all">
                             <button
                                 onClick={() => handleRemoveSlowCard(insight.id || "", insight.item)}
-                                title="Remove this insight"
-                                className="absolute top-3 right-3 z-20 w-6 h-6 rounded-full bg-slate-100/80 hover:bg-rose-100 text-slate-400 hover:text-rose-600 flex items-center justify-center transition-colors"
+                                title="Remove item"
+                                className="absolute top-2.5 right-2.5 p-1 text-slate-300 hover:text-slate-600 hover:bg-slate-100 rounded-md transition-colors"
                             >
                                 <X className="w-3.5 h-3.5" />
                             </button>
 
-                            <div className={"absolute top-0 inset-x-0 h-1 " + (insight.actionColor === "amber" ? "bg-gradient-to-r from-amber-400 to-orange-500" : insight.actionColor === "blue" ? "bg-gradient-to-r from-blue-400 to-indigo-500" : insight.actionColor === "emerald" ? "bg-gradient-to-r from-emerald-400 to-teal-500" : "bg-gradient-to-r from-violet-400 to-purple-500")} />
-                            <div className="p-5 pt-6 pr-10">
-                                <div className="flex items-start gap-3 mb-3">
-                                    <div className="text-3xl">{insight.emoji}</div>
-                                    <div>
-                                        <div className="font-bold text-slate-900 text-sm leading-tight">{insight.item}</div>
-                                        <div className="flex items-center gap-2 mt-1">
-                                            <Badge className="bg-red-100 text-red-700 border-none text-[10px] font-bold px-2">{insight.change}</Badge>
-                                            <span className="text-[10px] text-slate-400 font-medium">{insight.sales}</span>
-                                        </div>
+                            <div className="flex items-start gap-3 mb-2.5 pr-6">
+                                <div className="text-2xl">{insight.emoji}</div>
+                                <div>
+                                    <div className="font-bold text-slate-900 text-xs">{insight.item}</div>
+                                    <div className="flex items-center gap-1.5 mt-0.5">
+                                        <Badge className="bg-red-100 text-red-700 border-none text-[10px] px-1.5 py-0 font-bold">{insight.change}</Badge>
+                                        <span className="text-[10px] text-slate-400 font-medium">{insight.sales}</span>
                                     </div>
-                                </div>
-                                <p className="text-xs text-slate-600 leading-relaxed mb-4">{insight.summary}</p>
-                                <div className={"p-3 rounded-xl text-xs leading-relaxed font-medium border " + (insight.actionColor === "amber" ? "bg-amber-50 text-amber-800 border-amber-100" : insight.actionColor === "blue" ? "bg-blue-50 text-blue-800 border-blue-100" : insight.actionColor === "emerald" ? "bg-emerald-50 text-emerald-800 border-emerald-100" : "bg-violet-50 text-violet-800 border-violet-100")}>
-                                    <div className="flex items-start gap-2">
-                                        <Lightbulb className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-                                        <span>{insight.action}</span>
-                                    </div>
-                                </div>
-                                <div className={"mt-3 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide px-3 py-1.5 rounded-lg " + (insight.actionColor === "amber" ? "bg-amber-500 text-white" : insight.actionColor === "blue" ? "bg-blue-500 text-white" : insight.actionColor === "emerald" ? "bg-emerald-600 text-white" : "bg-violet-500 text-white")}>
-                                    <ArrowRight className="h-3 w-3" />
-                                    {insight.actionLabel}
                                 </div>
                             </div>
+
+                            <p className="text-xs text-slate-600 leading-relaxed mb-3">{insight.summary}</p>
+
+                            <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-xs text-slate-700 flex items-start gap-2">
+                                <Lightbulb className="h-3.5 w-3.5 text-amber-500 mt-0.5 shrink-0" />
+                                <span>{insight.action}</span>
+                            </div>
+
+                            <button
+                                onClick={() => triggerToast(`✅ Added to plan: ${insight.actionLabel}`)}
+                                className={"mt-3 w-full flex items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-bold transition-colors " +
+                                    (insight.actionColor === "amber" ? "bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200"
+                                        : insight.actionColor === "blue" ? "bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200"
+                                        : insight.actionColor === "violet" ? "bg-violet-50 text-violet-700 hover:bg-violet-100 border border-violet-200"
+                                        : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200")}
+                            >
+                                {insight.actionLabel} <ArrowRight className="h-3 w-3" />
+                            </button>
+                        </div>
+                    ))}
+                </div>
+            </section>
+
+            {/* ── Pricing Opportunities ── */}
+            <section className="space-y-4">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                        <div className="h-8 w-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
+                            <BadgePercent className="h-4 w-4" />
+                        </div>
+                        <div>
+                            <h3 className="text-base font-bold text-slate-900">Pricing Opportunities</h3>
+                            <p className="text-xs text-slate-500">Price moves suggested from demand sensitivity</p>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        {pricingInsights !== INITIAL_PRICING_INSIGHTS && (
+                            <Button
+                                onClick={handleResetPricing}
+                                variant="ghost"
+                                className="h-8 text-slate-500 hover:text-slate-700 hover:bg-slate-100 text-xs font-semibold flex items-center gap-1.5"
+                                title="Reset to default items"
+                            >
+                                <RotateCcw className="h-3.5 w-3.5" />
+                                <span>Reset</span>
+                            </Button>
+                        )}
+
+                        <Button
+                            onClick={handleGenerateMorePricing}
+                            variant="outline"
+                            className="h-8 border-emerald-200 text-emerald-700 hover:bg-emerald-50 text-xs font-semibold flex items-center gap-1.5"
+                        >
+                            <Wand2 className="h-3.5 w-3.5" />
+                            <span>Generate More</span>
+                        </Button>
+                    </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {pricingInsights.map((p) => (
+                        <div key={p.id} className="group relative bg-white rounded-xl border border-slate-200 p-4 shadow-2xs hover:shadow-md transition-all">
+                            <button
+                                onClick={() => handleRemovePricing(p.id)}
+                                title="Remove item"
+                                className="absolute top-2.5 right-2.5 p-1 text-slate-300 hover:text-slate-600 hover:bg-slate-100 rounded-md transition-colors"
+                            >
+                                <X className="w-3.5 h-3.5" />
+                            </button>
+
+                            <div className="flex items-start gap-3 mb-3 pr-6">
+                                <div className="text-2xl">{p.emoji}</div>
+                                <div>
+                                    <div className="font-bold text-slate-900 text-xs">{p.item}</div>
+                                    <div className="flex items-center gap-2 mt-1">
+                                        <span className="font-mono text-xs text-slate-400 line-through">Rs {p.current}</span>
+                                        {p.direction === "raise"
+                                            ? <ArrowUpRight className="h-3.5 w-3.5 text-emerald-600" />
+                                            : <ArrowDownRight className="h-3.5 w-3.5 text-blue-600" />}
+                                        <span className={"font-mono text-sm font-bold " + (p.direction === "raise" ? "text-emerald-700" : "text-blue-700")}>
+                                            Rs {p.suggested}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <p className="text-xs text-slate-600 leading-relaxed mb-3">{p.note}</p>
+
+                            <div className="flex items-center justify-between gap-2">
+                                <Badge className="bg-emerald-100 text-emerald-800 border-none font-bold text-[10px] px-1.5 py-0">
+                                    {p.impact}
+                                </Badge>
+                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                    {p.confidence}% confident
+                                </span>
+                            </div>
+
+                            <button
+                                onClick={() => triggerToast(`💰 Price update queued: ${p.item} → Rs ${p.suggested}`)}
+                                className="mt-3 w-full flex items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors"
+                            >
+                                Apply new price <ArrowRight className="h-3 w-3" />
+                            </button>
                         </div>
                     ))}
                 </div>
             </section>
 
             {/* ── Hour-by-Hour Playbook ── */}
-            <section className="space-y-6">
-                <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-slate-700 to-slate-900 flex items-center justify-center shadow-md">
-                        <Clock className="h-5 w-5 text-white" />
+            <section className="space-y-4">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                        <div className="h-8 w-8 rounded-lg bg-slate-800 text-white flex items-center justify-center font-bold">
+                            <Clock className="h-4 w-4" />
+                        </div>
+                        <div>
+                            <h3 className="text-base font-bold text-slate-900">Hour-by-Hour Playbook</h3>
+                            <p className="text-xs text-slate-500">Optimising peak and off-peak hours</p>
+                        </div>
                     </div>
-                    <div>
-                        <h3 className="text-xl font-bold text-slate-900">Hour-by-Hour Playbook</h3>
-                        <p className="text-sm text-slate-500">What to do when your cafe is dead — and when it's packed</p>
+
+                    <div className="flex items-center gap-2">
+                        {hourInsights !== INITIAL_HOUR_INSIGHTS && (
+                            <Button
+                                onClick={handleResetHour}
+                                variant="ghost"
+                                className="h-8 text-slate-500 hover:text-slate-700 hover:bg-slate-100 text-xs font-semibold flex items-center gap-1.5"
+                                title="Reset to default items"
+                            >
+                                <RotateCcw className="h-3.5 w-3.5" />
+                                <span>Reset</span>
+                            </Button>
+                        )}
+
+                        <Button
+                            onClick={handleGenerateMoreHour}
+                            variant="outline"
+                            className="h-8 border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-semibold flex items-center gap-1.5"
+                        >
+                            <Wand2 className="h-3.5 w-3.5" />
+                            <span>Generate More</span>
+                        </Button>
                     </div>
                 </div>
 
-                <div className="grid gap-4 lg:grid-cols-3">
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     {hourInsights.map((hour) => (
-                        <div key={hour.id || hour.time} className="group relative bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-300 overflow-hidden">
-                            {/* Dismiss Button */}
+                        <div key={hour.id || hour.time} className="group relative bg-white rounded-xl border border-slate-200 p-4 shadow-2xs hover:shadow-md transition-all">
                             <button
                                 onClick={() => handleRemoveHourCard(hour.id || "", hour.time)}
-                                title="Remove this hour playbook"
-                                className="absolute top-3 right-3 z-20 w-6 h-6 rounded-full bg-slate-100/80 hover:bg-rose-100 text-slate-400 hover:text-rose-600 flex items-center justify-center transition-colors"
+                                title="Remove item"
+                                className="absolute top-2.5 right-2.5 p-1 text-slate-300 hover:text-slate-600 hover:bg-slate-100 rounded-md transition-colors"
                             >
                                 <X className="w-3.5 h-3.5" />
                             </button>
 
-                            <div className="p-5 pr-10">
-                                <div className="flex items-center justify-between mb-4">
-                                    <div className="flex items-center gap-3">
-                                        <div className={"px-3 py-1.5 rounded-xl font-black text-xl " + (hour.color === "rose" ? "bg-rose-100 text-rose-700" : hour.color === "amber" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700")}>
-                                            {hour.time}
-                                        </div>
-                                        <div>
-                                            <div className="font-bold text-slate-900 text-sm">{hour.label}</div>
-                                            <div className={"text-xs font-semibold " + (hour.color === "rose" ? "text-rose-500" : hour.color === "amber" ? "text-amber-500" : "text-emerald-500")}>
-                                                {hour.fill} full · {hour.type === "slow" ? "Slow hour" : "Busy hour"}
-                                            </div>
-                                        </div>
+                            <div className="flex items-center justify-between mb-3 pr-6">
+                                <div className="flex items-center gap-2">
+                                    <div className={"px-2.5 py-1 rounded-lg font-black text-sm " + (hour.color === "rose" ? "bg-rose-100 text-rose-700" : hour.color === "amber" ? "bg-amber-100 text-amber-700" : "bg-emerald-100 text-emerald-700")}>
+                                        {hour.time}
                                     </div>
-                                    <Badge className={"border-none text-[10px] font-bold " + (hour.type === "slow" ? "bg-rose-100 text-rose-700" : "bg-emerald-100 text-emerald-700")}>
-                                        {hour.type === "slow" ? "⚠ Slow" : "🔥 Busy"}
-                                    </Badge>
+                                    <div className="font-bold text-slate-900 text-xs">{hour.label}</div>
                                 </div>
-                                <p className="text-xs text-slate-600 leading-relaxed mb-3">{hour.summary}</p>
-                                <div className={"p-3 rounded-xl text-xs leading-relaxed font-medium border " + (hour.color === "rose" ? "bg-rose-50 text-rose-800 border-rose-100" : hour.color === "amber" ? "bg-amber-50 text-amber-800 border-amber-100" : "bg-emerald-50 text-emerald-800 border-emerald-100")}>
-                                    <div className="flex items-start gap-2">
-                                        <Coffee className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-                                        <span>{hour.action}</span>
-                                    </div>
+                            </div>
+
+                            {/* Occupancy fill meter */}
+                            <div className="mb-3 space-y-1">
+                                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                    <span>Floor occupancy</span>
+                                    <span className={hour.color === "rose" ? "text-rose-600" : hour.color === "amber" ? "text-amber-600" : "text-emerald-600"}>
+                                        {hour.fill} full
+                                    </span>
                                 </div>
+                                <div className="h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                                    <div
+                                        className={"h-full rounded-full " + (hour.color === "rose" ? "bg-rose-400" : hour.color === "amber" ? "bg-amber-400" : "bg-emerald-500")}
+                                        style={{ width: hour.fill }}
+                                    />
+                                </div>
+                            </div>
+
+                            <p className="text-xs text-slate-600 leading-relaxed mb-2.5">{hour.summary}</p>
+                            <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-xs text-slate-700 flex items-start gap-2">
+                                <Coffee className="h-3.5 w-3.5 text-slate-500 mt-0.5 shrink-0" />
+                                <span>{hour.action}</span>
                             </div>
                         </div>
                     ))}
                 </div>
-
-                {/* Bottom-line banner */}
-                <div className="rounded-2xl bg-gradient-to-r from-slate-900 to-slate-800 p-6 flex items-start gap-5">
-                    <div className="shrink-0 bg-white/10 p-3 rounded-xl">
-                        <Sparkles className="h-5 w-5 text-white" />
-                    </div>
-                    <div>
-                        <div className="text-white font-bold text-base mb-1.5">AI Bottom Line</div>
-                        <p className="text-slate-300 text-sm leading-relaxed">
-                            Your afternoons are dead and your slow scone fits there — push a{" "}
-                            <span className="text-white font-semibold">scone + cold coffee combo 3–5pm</span>.
-                            Don't push your 7pm rush harder;{" "}
-                            <span className="text-white font-semibold">sell drinks instead</span>.
-                            And the brownie's losing money —{" "}
-                            <span className="text-white font-semibold">rework it or cut it</span>.
-                        </p>
-                    </div>
-                </div>
             </section>
 
-            {/* ── Sales Recommendations & Alerts ── */}
-            <section className="space-y-6">
-                <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-md shadow-blue-200">
-                        <TrendingUp className="h-5 w-5 text-white" />
+            {/* ── Upcoming Festival Prep ── */}
+            {upcomingFestivals.length > 0 && (
+                <section className="space-y-4">
+                    <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2.5">
+                            <div className="h-8 w-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center font-bold">
+                                <CalendarDays className="h-4 w-4" />
+                            </div>
+                            <div>
+                                <h3 className="text-base font-bold text-slate-900">Upcoming Festival Prep</h3>
+                                <p className="text-xs text-slate-500">Next occasions from the BS calendar, with prep guidance</p>
+                            </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                            {festivalCount !== 3 && (
+                                <Button
+                                    onClick={handleResetFestivals}
+                                    variant="ghost"
+                                    className="h-8 text-slate-500 hover:text-slate-700 hover:bg-slate-100 text-xs font-semibold flex items-center gap-1.5"
+                                    title="Reset to default items"
+                                >
+                                    <RotateCcw className="h-3.5 w-3.5" />
+                                    <span>Reset</span>
+                                </Button>
+                            )}
+
+                            {festivalCount < allUpcomingFestivals.length && (
+                                <Button
+                                    onClick={handleShowMoreFestivals}
+                                    variant="outline"
+                                    className="h-8 border-amber-200 text-amber-800 hover:bg-amber-50 text-xs font-semibold flex items-center gap-1.5"
+                                >
+                                    <CalendarDays className="h-3.5 w-3.5" />
+                                    <span>Show More Festivals</span>
+                                </Button>
+                            )}
+                        </div>
                     </div>
-                    <div>
-                        <h3 className="text-xl font-bold text-slate-900">Sales Recommendations &amp; Alerts</h3>
-                        <p className="text-sm text-slate-500">Auto-generated insights from sales performance analysis</p>
+
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                        {upcomingFestivals.map((f) => (
+                            <div key={f.occ.id} className="relative bg-white rounded-xl border border-slate-200 p-4 shadow-2xs hover:shadow-md transition-all flex flex-col">
+                                <div className="flex items-start justify-between gap-3 mb-2.5">
+                                    <div className="flex items-center gap-2.5">
+                                        <div className="text-2xl">{f.occ.emoji}</div>
+                                        <div>
+                                            <div className="font-bold text-slate-900 text-sm">{f.occ.name}</div>
+                                            <div className="text-[11px] text-slate-500 mt-0.5">
+                                                {f.startDate}{f.endDate !== f.startDate ? ` → ${f.endDate}` : ""}
+                                            </div>
+                                            {formatAdToBs(f.startDate) && (
+                                                <div className="text-[11px] text-emerald-700 font-medium">{formatAdToBs(f.startDate)}</div>
+                                            )}
+                                        </div>
+                                    </div>
+                                    <Badge className={"border-none font-bold text-[10px] px-2 py-0.5 shrink-0 " +
+                                        (f.daysUntil <= 14 ? "bg-rose-100 text-rose-700" : f.daysUntil <= 45 ? "bg-amber-100 text-amber-800" : "bg-slate-100 text-slate-600")}>
+                                        {f.daysUntil === 0 ? "Today!" : `in ${f.daysUntil} days`}
+                                    </Badge>
+                                </div>
+
+                                <p className="text-xs text-slate-600 leading-relaxed flex-1">
+                                    {FESTIVAL_PREP_TIPS[f.occ.id] ?? FESTIVAL_PREP_DEFAULT}
+                                </p>
+
+                                <Link
+                                    href="/offers/create"
+                                    className="mt-3 w-full flex items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-bold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition-colors"
+                                >
+                                    Plan a {f.occ.name} offer <ArrowRight className="h-3 w-3" />
+                                </Link>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            )}
+
+            {/* ── Sales Alerts ── */}
+            <section className="space-y-4">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                        <div className="h-8 w-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold">
+                            <TrendingUp className="h-4 w-4" />
+                        </div>
+                        <div>
+                            <h3 className="text-base font-bold text-slate-900">Sales Recommendations</h3>
+                            <p className="text-xs text-slate-500">Automated performance alerts</p>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        {salesAlerts !== salesData.recommendations && (
+                            <Button
+                                onClick={handleResetSales}
+                                variant="ghost"
+                                className="h-8 text-slate-500 hover:text-slate-700 hover:bg-slate-100 text-xs font-semibold flex items-center gap-1.5"
+                                title="Reset to default items"
+                            >
+                                <RotateCcw className="h-3.5 w-3.5" />
+                                <span>Reset</span>
+                            </Button>
+                        )}
+
+                        <Button
+                            onClick={handleGenerateMoreSales}
+                            variant="outline"
+                            className="h-8 border-blue-200 text-blue-700 hover:bg-blue-50 text-xs font-semibold flex items-center gap-1.5"
+                        >
+                            <Wand2 className="h-3.5 w-3.5" />
+                            <span>Generate More</span>
+                        </Button>
                     </div>
                 </div>
 
-                <div className="grid gap-3">
+                <div className="grid gap-2.5">
                     {salesAlerts.map((rec, i) => (
-                        <div key={i} className={"group relative flex items-start justify-between gap-3 p-4 rounded-xl border " + (rec.type === "warning" ? "bg-amber-50/60 border-amber-100" : rec.type === "success" ? "bg-emerald-50/60 border-emerald-100" : "bg-blue-50/60 border-blue-100")}>
-                            <div className="flex items-start gap-3">
+                        <div key={i} className="group relative flex items-start justify-between gap-3 p-3 rounded-lg border bg-white border-slate-200">
+                            <div className="flex items-start gap-2.5">
                                 {rec.type === "warning"
                                     ? <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
                                     : rec.type === "success"
                                         ? <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
                                         : <Info className="h-4 w-4 text-blue-500 shrink-0 mt-0.5" />}
-                                <p className="text-sm text-slate-700 leading-relaxed pr-6">{rec.message}</p>
+                                <p className="text-xs text-slate-700 leading-relaxed">{rec.message}</p>
                             </div>
 
                             <button
                                 onClick={() => handleRemoveSalesAlert(i)}
                                 title="Remove alert"
-                                className="text-slate-400 hover:text-rose-600 p-1 rounded-md hover:bg-white/80 transition-colors"
+                                className="text-slate-300 hover:text-slate-600 p-0.5 rounded transition-colors"
                             >
                                 <X className="w-3.5 h-3.5" />
+                            </button>
+                        </div>
+                    ))}
+                </div>
+            </section>
+
+            {/* ── Customer Retention Radar ── */}
+            <section className="space-y-4">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                        <div className="h-8 w-8 rounded-lg bg-pink-100 text-pink-700 flex items-center justify-center font-bold">
+                            <HeartHandshake className="h-4 w-4" />
+                        </div>
+                        <div>
+                            <h3 className="text-base font-bold text-slate-900">Customer Retention Radar</h3>
+                            <p className="text-xs text-slate-500">Regulars going quiet, and how to win them back</p>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        {retentionInsights !== INITIAL_RETENTION_INSIGHTS && (
+                            <Button
+                                onClick={handleResetRetention}
+                                variant="ghost"
+                                className="h-8 text-slate-500 hover:text-slate-700 hover:bg-slate-100 text-xs font-semibold flex items-center gap-1.5"
+                                title="Reset to default items"
+                            >
+                                <RotateCcw className="h-3.5 w-3.5" />
+                                <span>Reset</span>
+                            </Button>
+                        )}
+
+                        <Button
+                            onClick={handleGenerateMoreRetention}
+                            variant="outline"
+                            className="h-8 border-pink-200 text-pink-700 hover:bg-pink-50 text-xs font-semibold flex items-center gap-1.5"
+                        >
+                            <Wand2 className="h-3.5 w-3.5" />
+                            <span>Generate More</span>
+                        </Button>
+                    </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {retentionInsights.map((r) => (
+                        <div key={r.id} className="group relative bg-white rounded-xl border border-slate-200 p-4 shadow-2xs hover:shadow-md transition-all flex flex-col">
+                            <button
+                                onClick={() => handleRemoveRetention(r.id)}
+                                title="Remove item"
+                                className="absolute top-2.5 right-2.5 p-1 text-slate-300 hover:text-slate-600 hover:bg-slate-100 rounded-md transition-colors"
+                            >
+                                <X className="w-3.5 h-3.5" />
+                            </button>
+
+                            <div className="flex items-start gap-3 mb-2.5 pr-6">
+                                <div className={"h-9 w-9 rounded-full flex items-center justify-center font-bold text-sm shrink-0 " +
+                                    (r.risk === "high" ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800")}>
+                                    {r.name.charAt(0)}
+                                </div>
+                                <div>
+                                    <div className="font-bold text-slate-900 text-xs">{r.name}</div>
+                                    <div className="text-[10px] text-slate-400 font-medium mt-0.5">{r.tag}</div>
+                                </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-1.5 mb-2.5">
+                                <Badge className={"border-none font-bold text-[10px] px-1.5 py-0 " +
+                                    (r.risk === "high" ? "bg-rose-100 text-rose-700" : "bg-amber-100 text-amber-800")}>
+                                    {r.risk === "high" ? "At risk" : "Cooling off"}
+                                </Badge>
+                                <span className="text-[10px] text-slate-400 font-medium">Last visit {r.lastVisit}</span>
+                                <span className="text-[10px] text-slate-400 font-medium">· {r.avgSpend}</span>
+                            </div>
+
+                            <p className="text-[11px] text-slate-500 mb-2">
+                                Usually orders: <span className="font-semibold text-slate-700">{r.usual}</span>
+                            </p>
+
+                            <div className="bg-slate-50 p-2.5 rounded-lg border border-slate-100 text-xs text-slate-700 flex items-start gap-2 flex-1">
+                                <Lightbulb className="h-3.5 w-3.5 text-amber-500 mt-0.5 shrink-0" />
+                                <span>{r.suggestion}</span>
+                            </div>
+
+                            <button
+                                onClick={() => triggerToast(`💌 Win-back offer sent to ${r.name}`)}
+                                className="mt-3 w-full flex items-center justify-center gap-1.5 rounded-lg py-2 text-[11px] font-bold bg-pink-50 text-pink-700 hover:bg-pink-100 border border-pink-200 transition-colors"
+                            >
+                                <Send className="h-3 w-3" /> Send win-back offer
                             </button>
                         </div>
                     ))}
@@ -874,28 +1381,53 @@ export function AIInsightsSection() {
             </section>
 
             {/* ── Staffing Recommendations ── */}
-            <section className="space-y-6">
-                <div className="flex items-center gap-3">
-                    <div className="h-10 w-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center shadow-md shadow-amber-200">
-                        <Users2 className="h-5 w-5 text-white" />
+            <section className="space-y-4">
+                <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2.5">
+                        <div className="h-8 w-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center font-bold">
+                            <Users2 className="h-4 w-4" />
+                        </div>
+                        <div>
+                            <h3 className="text-base font-bold text-slate-900">Staffing Recommendations</h3>
+                            <p className="text-xs text-slate-500">Floor coverage guidance</p>
+                        </div>
                     </div>
-                    <div>
-                        <h3 className="text-xl font-bold text-slate-900">Staffing Recommendations</h3>
-                        <p className="text-sm text-slate-500">Coverage and performance suggestions from your floor data</p>
+
+                    <div className="flex items-center gap-2">
+                        {staffingRecs !== INITIAL_STAFFING_RECS && (
+                            <Button
+                                onClick={handleResetStaffing}
+                                variant="ghost"
+                                className="h-8 text-slate-500 hover:text-slate-700 hover:bg-slate-100 text-xs font-semibold flex items-center gap-1.5"
+                                title="Reset to default items"
+                            >
+                                <RotateCcw className="h-3.5 w-3.5" />
+                                <span>Reset</span>
+                            </Button>
+                        )}
+
+                        <Button
+                            onClick={handleGenerateMoreStaffing}
+                            variant="outline"
+                            className="h-8 border-amber-200 text-amber-800 hover:bg-amber-50 text-xs font-semibold flex items-center gap-1.5"
+                        >
+                            <Wand2 className="h-3.5 w-3.5" />
+                            <span>Generate More</span>
+                        </Button>
                     </div>
                 </div>
 
-                <div className="grid gap-3 lg:grid-cols-3">
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {staffingRecs.map((item, idx) => (
-                        <div key={idx} className="group relative p-4 rounded-xl bg-white border border-amber-100 shadow-sm pr-8">
+                        <div key={idx} className="group relative p-3.5 rounded-xl bg-white border border-slate-200 shadow-2xs pr-7">
                             <button
                                 onClick={() => handleRemoveStaffRec(idx)}
-                                title="Remove recommendation"
-                                className="absolute top-3 right-3 text-slate-300 hover:text-rose-600 p-1 rounded-md hover:bg-slate-100 transition-colors"
+                                title="Remove item"
+                                className="absolute top-2.5 right-2.5 text-slate-300 hover:text-slate-600 p-0.5 rounded transition-colors"
                             >
                                 <X className="w-3.5 h-3.5" />
                             </button>
-                            <p className="text-sm text-slate-700 leading-relaxed">
+                            <p className="text-xs text-slate-700 leading-relaxed">
                                 <strong className="text-slate-900">{item.title}:</strong> {item.message}
                             </p>
                         </div>

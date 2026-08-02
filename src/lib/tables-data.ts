@@ -24,6 +24,41 @@ export interface OrderItem {
     state?: "served" | "preparing" | "new";    // live kitchen state
 }
 
+export interface MenuItem {
+    name: string;
+    price: number;
+    category: string;
+}
+
+// Catalog used by "Update Items → Add item" in the tables grid view
+export const menuItems: MenuItem[] = [
+    // Bar
+    { name: "Gorkha Ruby Lager pitcher", price: 1400, category: "Bar" },
+    { name: "Gorkha Premium 650ml",      price: 600,  category: "Bar" },
+    { name: "Tuborg 500ml draught",      price: 600,  category: "Bar" },
+    { name: "House Wine",                price: 24.00, category: "Bar" },
+    // Food
+    { name: "Chicken Caesar Salad", price: 400,   category: "Food" },
+    { name: "Caprese Salad",        price: 400,   category: "Food" },
+    { name: "Beetroot Salad",       price: 400,   category: "Food" },
+    { name: "Fried Rice",           price: 200,   category: "Food" },
+    { name: "Chicken Momo",         price: 250,   category: "Food" },
+    { name: "Veg Chowmein",         price: 180,   category: "Food" },
+    { name: "Beef Burger",          price: 14.00, category: "Food" },
+    { name: "Margherita Pizza",     price: 15.00, category: "Food" },
+    { name: "Grilled Salmon",       price: 22.00, category: "Food" },
+    { name: "Club Sandwich",        price: 13.50, category: "Food" },
+    // Cafe
+    { name: "Cappuccino",    price: 4.50, category: "Cafe" },
+    { name: "Classic Latte", price: 4.50, category: "Cafe" },
+    { name: "Cold Brew",     price: 5.00, category: "Cafe" },
+    { name: "Espresso",      price: 2.50, category: "Cafe" },
+    // Dessert
+    { name: "Cheesecake", price: 7.00, category: "Dessert" },
+    { name: "Tiramisu",   price: 9.00, category: "Dessert" },
+    { name: "Brownie",    price: 8.00, category: "Dessert" },
+];
+
 export interface TableAISuggestion {
     id: string;
     tableId: string;
