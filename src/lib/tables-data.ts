@@ -1,4 +1,4 @@
-export type TableStatus = "Available" | "Occupied" | "Reserved" | "Needs Cleaning";
+export type TableStatus = "Available" | "Occupied";
 export type TableZone = "Indoor" | "Outdoor";
 
 export interface RestaurantTable {
@@ -73,12 +73,12 @@ export const floorPlanData: RestaurantTable[] = [
     { id: "T1", name: "1", status: "Occupied",       capacity: 2, seated: 2, currentBill: 45.50,  seatedMinutes: 45, waiter: "Emma",   course: "Mains",    zone: "Indoor", position: { x: 9,  y: 13 }, shape: "square" },
     { id: "T2", name: "2", status: "Available",      capacity: 2,            currentBill: 0,                                                                 zone: "Indoor", position: { x: 24, y: 13 }, shape: "square" },
     { id: "T3", name: "3", status: "Occupied",       capacity: 2, seated: 2, currentBill: 12.00,  seatedMinutes: 62, waiter: "Liam",   course: "Paying",   zone: "Indoor", attention: true, position: { x: 39, y: 13 }, shape: "square" },
-    { id: "T4", name: "4", status: "Reserved",       capacity: 2,            currentBill: 0,                                            waiter: "Sophia",                    zone: "Indoor", position: { x: 61, y: 13 }, shape: "square" },
+    { id: "T4", name: "4", status: "Available",      capacity: 2,            currentBill: 0,                                                                                zone: "Indoor", position: { x: 61, y: 13 }, shape: "square" },
     { id: "T5", name: "5", status: "Occupied",       capacity: 4, seated: 3, currentBill: 88.00,  seatedMinutes: 22, waiter: "Aisha",  course: "Ordering", zone: "Indoor", position: { x: 78, y: 13 }, shape: "square" },
 
     // ── Indoor — left booths ──────────────────────────────────────────────
     { id: "B1", name: "6", status: "Occupied",       capacity: 4, seated: 4, currentBill: 110.00, seatedMinutes: 75, waiter: "Sophia", course: "Mains",    zone: "Indoor", position: { x: 10, y: 42 }, shape: "rectangle" },
-    { id: "B2", name: "7", status: "Needs Cleaning", capacity: 4,            currentBill: 0,                                                                  zone: "Indoor", position: { x: 10, y: 68 }, shape: "rectangle" },
+    { id: "B2", name: "7", status: "Available",      capacity: 4,            currentBill: 0,                                                                  zone: "Indoor", position: { x: 10, y: 68 }, shape: "rectangle" },
 
     // ── Indoor — center feature round ─────────────────────────────────────
     { id: "C1", name: "10", status: "Occupied",      capacity: 8, seated: 6, currentBill: 240.00, seatedMinutes: 38, waiter: "James",  course: "Dessert",  zone: "Indoor", attention: true, position: { x: 45, y: 48 }, shape: "circle" },
@@ -89,11 +89,11 @@ export const floorPlanData: RestaurantTable[] = [
 
     // ── Indoor — bottom 2-tops ────────────────────────────────────────────
     { id: "T8", name: "8",  status: "Occupied",      capacity: 2, seated: 2, currentBill: 34.00,  seatedMinutes: 15, waiter: "Emma",   course: "Mains",    zone: "Indoor", position: { x: 30, y: 78 }, shape: "square" },
-    { id: "T9", name: "9",  status: "Reserved",      capacity: 2,            currentBill: 0,                                            waiter: "Liam",                     zone: "Indoor", position: { x: 45, y: 82 }, shape: "square" },
+    { id: "T9", name: "9",  status: "Available",     capacity: 2,            currentBill: 0,                                                                                zone: "Indoor", position: { x: 45, y: 82 }, shape: "square" },
 
     // ── Outdoor — garden ──────────────────────────────────────────────────
     { id: "G1", name: "13", status: "Occupied",      capacity: 4, seated: 4, currentBill: 64.00,  seatedMinutes: 55, waiter: "Emma",   course: "Dessert",  zone: "Outdoor", position: { x: 18, y: 28 }, shape: "circle" },
-    { id: "G2", name: "14", status: "Needs Cleaning",capacity: 4,            currentBill: 0,                                                                  zone: "Outdoor", position: { x: 45, y: 28 }, shape: "circle" },
+    { id: "G2", name: "14", status: "Available",     capacity: 4,            currentBill: 0,                                                                  zone: "Outdoor", position: { x: 45, y: 28 }, shape: "circle" },
     { id: "G3", name: "15", status: "Occupied",      capacity: 2, seated: 2, currentBill: 28.00,  seatedMinutes: 12, waiter: "Aisha",  course: "Ordering", zone: "Outdoor", position: { x: 72, y: 28 }, shape: "square" },
     { id: "G4", name: "16", status: "Available",     capacity: 6,            currentBill: 0,                                                                  zone: "Outdoor", position: { x: 45, y: 68 }, shape: "circle" },
 ];

@@ -23,23 +23,15 @@ const ITEM_STATE: Record<string, { label: string; cls: string }> = {
 }
 
 // ─── Status theming (dark floor canvas) ──────────────────────────────────────
+// The live floor plan only distinguishes Free vs Occupied; any other status renders as Free.
+const liveStatus = (status: string) => (status === "Occupied" ? "Occupied" : "Free")
 const STATUS: Record<string, { dot: string; ring: string; glow: string; text: string; label: string }> = {
-    "Available":      { dot: "bg-emerald-400", ring: "ring-emerald-400/70", glow: "shadow-emerald-500/25", text: "text-emerald-300", label: "Open" },
-    "Occupied":       { dot: "bg-blue-400",    ring: "ring-blue-400/70",    glow: "shadow-blue-500/25",    text: "text-blue-300",    label: "Seated" },
-    "Reserved":       { dot: "bg-amber-400",   ring: "ring-amber-400/70",   glow: "shadow-amber-500/25",   text: "text-amber-300",   label: "Reserved" },
-    "Needs Cleaning": { dot: "bg-rose-400",    ring: "ring-rose-400/70",    glow: "shadow-rose-500/25",    text: "text-rose-300",    label: "Cleaning" },
+    "Free":     { dot: "bg-emerald-400", ring: "ring-emerald-400/70", glow: "shadow-emerald-500/25", text: "text-emerald-300", label: "Free" },
+    "Occupied": { dot: "bg-blue-400",    ring: "ring-blue-400/70",    glow: "shadow-blue-500/25",    text: "text-blue-300",    label: "Occupied" },
 }
 
 // Light-context helpers (grid view + detail cards)
-const getStatusSolid = (status: string) => {
-    switch (status) {
-        case "Available":      return "bg-emerald-500"
-        case "Occupied":       return "bg-blue-500"
-        case "Reserved":       return "bg-amber-500"
-        case "Needs Cleaning": return "bg-rose-500"
-        default:               return "bg-slate-500"
-    }
-}
+const getStatusSolid = (status: string) => (liveStatus(status) === "Occupied" ? "bg-blue-500" : "bg-emerald-500")
 const getPriorityColor = (priority: string) => {
     if (priority === "high")   return "bg-rose-500"
     if (priority === "medium") return "bg-amber-500"
@@ -49,9 +41,9 @@ const getPriorityColor = (priority: string) => {
 const formatMinutes = (m: number) => (m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : `${m}m`)
 
 const getChipSize = (t: RestaurantTable) => {
-    if (t.shape === "circle")    return t.capacity >= 8 ? "w-24 h-24 rounded-full" : "w-[4.5rem] h-[4.5rem] rounded-full"
-    if (t.shape === "rectangle") return "w-28 h-[4.5rem] rounded-2xl"
-    return "w-[4.25rem] h-[4.25rem] rounded-2xl"
+    if (t.shape === "circle")    return t.capacity >= 8 ? "w-7 h-7 rounded-full" : "w-6 h-6 rounded-full"
+    if (t.shape === "rectangle") return "w-8 h-6 rounded-md"
+    return "w-6 h-6 rounded-md"
 }
 
 // ─── Live tick: minutes elapsed since mount + a live clock ────────────────────
@@ -90,7 +82,7 @@ function FloorPlanView({ allTables, orders }: { allTables: RestaurantTable[]; or
     const [metric, setMetric] = useState<Metric>("status")
     const { now, elapsedMin } = useLiveTick()
 
-    const tables = useMemo(() => allTables.filter(t => t.zone === zone), [zone, allTables])
+    const tables = useMemo(() => allTables.filter(t => t.zone === zone && (t.status === "Available" || t.status === "Occupied")), [zone, allTables])
     const zoneCounts = useMemo(() => ({
         Indoor: allTables.filter(t => t.zone === "Indoor").length,
         Outdoor: allTables.filter(t => t.zone === "Outdoor").length,
@@ -101,7 +93,7 @@ function FloorPlanView({ allTables, orders }: { allTables: RestaurantTable[]; or
         const occupied = tables.filter(t => t.status === "Occupied")
         const covers = occupied.reduce((s, t) => s + (t.seated ?? 0), 0)
         const revenue = tables.reduce((s, t) => s + t.currentBill, 0)
-        const open = tables.filter(t => t.status === "Available").length
+        const open = tables.filter(t => liveStatus(t.status) === "Free").length
         const occPct = tables.length ? Math.round((occupied.length / tables.length) * 100) : 0
         return { covers, revenue, open, occPct, occupiedCount: occupied.length, total: tables.length }
     }, [tables])
@@ -117,22 +109,15 @@ function FloorPlanView({ allTables, orders }: { allTables: RestaurantTable[]; or
     ]
 
     const renderMetric = (t: RestaurantTable) => {
-        const s = STATUS[t.status]
         if (metric === "covers")
-            return <span className="text-white font-bold text-sm leading-none flex items-center gap-1"><Users className="h-3 w-3 opacity-70" />{t.seated ?? 0}</span>
+            return <span className="text-white font-bold text-[8px] leading-none">{t.seated ?? 0}</span>
         if (metric === "total")
-            return <span className="text-white font-bold text-sm leading-none">{t.currentBill > 0 ? `$${t.currentBill.toFixed(0)}` : <span className="text-white/30">—</span>}</span>
+            return <span className="text-white font-bold text-[8px] leading-none">{t.currentBill > 0 ? `$${t.currentBill.toFixed(0)}` : "—"}</span>
         if (metric === "time") {
             const lm = liveMinutes(t)
-            return <span className="text-white font-bold text-xs leading-none">{lm != null ? formatMinutes(lm) : <span className="text-white/30">—</span>}</span>
+            return <span className="text-white font-bold text-[8px] leading-none">{lm != null ? formatMinutes(lm) : "—"}</span>
         }
-        // status → seat dots + tiny label
-        return (
-            <div className="flex flex-col items-center gap-1">
-                <SeatDots capacity={t.capacity} seated={t.seated} />
-                <span className={"text-[8px] font-bold uppercase tracking-wider " + s.text}>{s.label}</span>
-            </div>
-        )
+        return null // Minimalist: nothing on 'status' mode
     }
 
     return (
@@ -250,17 +235,17 @@ function FloorPlanView({ allTables, orders }: { allTables: RestaurantTable[]; or
 
                             {/* Tables */}
                             {tables.map(t => {
-                                const s = STATUS[t.status]
+                                const s = STATUS[liveStatus(t.status)]
                                 const isSel = selected?.id === t.id
                                 return (
                                     <button
                                         key={t.id}
                                         onClick={() => setSelected(t)}
                                         style={{ left: t.position.x + "%", top: t.position.y + "%", transform: "translate(-50%, -50%)" }}
-                                        className={"absolute z-10 group flex flex-col items-center justify-center gap-1 " +
-                                            "bg-slate-800/80 backdrop-blur border border-white/10 shadow-lg transition-all duration-300 hover:scale-[1.07] " +
-                                            "ring-1 " + s.ring + " " + s.glow + " " + getChipSize(t) + " " +
-                                            (isSel ? "ring-2 ring-white scale-[1.07] shadow-xl" : "")}
+                                        className={"absolute z-10 group flex flex-col items-center justify-center " +
+                                            "bg-slate-800 border border-slate-700 transition-all hover:scale-105 " +
+                                            "ring-1 " + s.ring + " " + getChipSize(t) + " " +
+                                            (isSel ? "ring-2 ring-white scale-105" : "")}
                                     >
                                         {/* Attention pulse */}
                                         {t.attention && (
@@ -269,14 +254,14 @@ function FloorPlanView({ allTables, orders }: { allTables: RestaurantTable[]; or
 
                                         {/* Corner badge */}
                                         {t.attention ? (
-                                            <span className="absolute -top-1.5 -right-1.5 z-20 h-5 w-5 rounded-full bg-amber-400 text-amber-950 text-[10px] font-black flex items-center justify-center shadow ring-2 ring-slate-900">A</span>
+                                            <span className="absolute -top-1 -right-1 z-20 h-3 w-3 rounded-full bg-amber-400 text-amber-950 text-[7px] font-black flex items-center justify-center shadow ring-1 ring-slate-900">A</span>
                                         ) : t.status === "Occupied" ? (
-                                            <span className="absolute -top-1.5 -right-1.5 z-20 h-5 min-w-5 px-1 rounded-full bg-emerald-500 text-white text-[9px] font-bold flex items-center justify-center gap-0.5 shadow ring-2 ring-slate-900">
-                                                <CircleUserRound className="h-2.5 w-2.5" />{t.seated ?? 0}
+                                            <span className="absolute -top-1 -right-1 z-20 h-3 min-w-[12px] px-0.5 rounded-full bg-emerald-500 text-white text-[7px] font-bold flex items-center justify-center gap-px shadow ring-1 ring-slate-900">
+                                                <CircleUserRound className="h-2 w-2" />{t.seated ?? 0}
                                             </span>
                                         ) : null}
 
-                                        <span className="text-white font-bold text-sm leading-none">{t.name}</span>
+                                        <span className="text-white font-bold text-[9px] leading-none">{t.name}</span>
                                         {renderMetric(t)}
                                     </button>
                                 )
@@ -365,9 +350,7 @@ function TableDetail({ table, order, liveMinutes }: { table: RestaurantTable; or
                         <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50/50 py-8 text-center">
                             <p className="text-sm text-slate-500 font-medium">No open order</p>
                             <p className="text-xs text-slate-400 mt-0.5">
-                                {table.status === "Reserved" ? "Table is reserved — not seated yet." :
-                                 table.status === "Needs Cleaning" ? "Table is being bussed." :
-                                 "Table is available to seat."}
+                                Table is available to seat.
                             </p>
                         </div>
                     ) : (
@@ -413,8 +396,6 @@ const POS = {
 const posStatus = (status: string) => {
     switch (status) {
         case "Occupied":       return { label: "Occupied", color: POS.occupied, highlight: true }
-        case "Reserved":       return { label: "Reserved", color: "#d97706",    highlight: false }
-        case "Needs Cleaning": return { label: "Cleaning", color: "#64748b",    highlight: false }
         default:               return { label: "Free",     color: POS.green,    highlight: false }
     }
 }
@@ -438,65 +419,65 @@ function PosTicketCard({ table, order, highlighted, liveMinutes, onUpdateItems, 
     const title = displayName(table)
 
     return (
-        <div className={"flex flex-col rounded-2xl bg-white border shadow-sm overflow-hidden transition-all " +
-            (highlighted ? "border-[#689f38] ring-2 ring-[#c5e1a5]" : "border-slate-200")}>
+        <div className={"flex flex-col rounded-xl bg-white border shadow-sm overflow-hidden transition-all " +
+            (highlighted ? "border-[#689f38] ring-1 ring-[#c5e1a5]" : "border-slate-200")}>
             {/* Header */}
-            <div className="p-4 pb-3">
-                <div className="flex items-start gap-3">
-                    <div className="h-10 w-10 shrink-0 rounded-full flex items-center justify-center font-bold text-base"
+            <div className="p-3 pb-2">
+                <div className="flex items-start gap-2.5">
+                    <div className="h-8 w-8 shrink-0 rounded-full flex items-center justify-center font-bold text-sm"
                         style={{ backgroundColor: POS.greenLight, color: POS.greenText }}>
                         {title.charAt(0)}
                     </div>
                     <div className="min-w-0 flex-1">
-                        <p className="font-bold text-slate-900 text-base truncate">{title}</p>
-                        <p className="text-xs text-slate-500 mt-0.5">
+                        <p className="font-bold text-slate-900 text-sm truncate">{title}</p>
+                        <p className="text-[10px] text-slate-500 mt-0.5">
                             {liveMinutes != null ? formatMinutes(liveMinutes) + " ago" : "just now"} · {itemCount} items
                         </p>
                     </div>
                     <div className="text-right shrink-0">
-                        <p className="text-[10px] font-semibold tracking-wider text-slate-400">TOTAL</p>
-                        <p className="font-bold text-lg leading-tight" style={{ color: POS.greenBright }}>{rs(total)}</p>
+                        <p className="text-[9px] font-semibold tracking-wider text-slate-400">TOTAL</p>
+                        <p className="font-bold text-base leading-tight" style={{ color: POS.greenBright }}>{rs(total)}</p>
                     </div>
                 </div>
-                <div className="mt-3">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold"
+                <div className="mt-2">
+                    <span className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold"
                         style={{ backgroundColor: POS.greenLight, borderColor: POS.greenBorder, color: POS.greenText }}>
-                        <Armchair className="h-3.5 w-3.5" /> {title}
+                        <Armchair className="h-3 w-3" /> {title}
                     </span>
                 </div>
             </div>
 
             {/* Items */}
-            <div className="flex-1 border-t border-slate-100 px-4 py-3 space-y-3">
+            <div className="flex-1 border-t border-slate-100 px-3 py-2 space-y-2">
                 {order.map((it, i) => (
-                    <div key={i} className="flex items-start justify-between gap-3">
-                        <div className="flex items-start gap-2.5 min-w-0">
-                            <span className="mt-0.5 h-5 min-w-7 shrink-0 rounded bg-slate-100 text-slate-600 text-[11px] font-bold flex items-center justify-center px-1">
+                    <div key={i} className="flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-2 min-w-0">
+                            <span className="mt-0.5 h-4 min-w-[20px] shrink-0 rounded bg-slate-100 text-slate-600 text-[9px] font-bold flex items-center justify-center px-1">
                                 x{it.qty}
                             </span>
                             <div className="min-w-0">
-                                <p className="text-sm font-medium text-slate-800 truncate">{it.name}</p>
-                                <p className="text-xs text-slate-400 mt-0.5">{rs(it.price)} each</p>
+                                <p className="text-[11px] font-medium text-slate-800 truncate">{it.name}</p>
+                                <p className="text-[10px] text-slate-400 mt-0.5">{rs(it.price)} each</p>
                             </div>
                         </div>
-                        <p className="text-sm font-semibold text-slate-900 shrink-0">{(it.qty * it.price).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</p>
+                        <p className="text-[11px] font-semibold text-slate-900 shrink-0">{(it.qty * it.price).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</p>
                     </div>
                 ))}
             </div>
 
             {/* Actions */}
-            <div className="grid grid-cols-2 gap-3 p-3 pt-2">
+            <div className="grid grid-cols-2 gap-2 p-2 pt-1.5">
                 <button
                     onClick={onUpdateItems}
-                    className="rounded-lg border border-slate-200 bg-white py-2.5 text-sm font-semibold transition-colors hover:bg-slate-50"
+                    className="rounded-md border border-slate-200 bg-white py-1.5 text-xs font-semibold transition-colors hover:bg-slate-50"
                     style={{ color: POS.green }}>
                     Update Items
                 </button>
                 <button
                     onClick={onPay}
-                    className="rounded-lg py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-90 flex items-center justify-center gap-1.5"
+                    className="rounded-md py-1.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 flex items-center justify-center gap-1"
                     style={{ backgroundColor: POS.green }}>
-                    Proceed to pay <ArrowRight className="h-4 w-4" />
+                    Proceed to pay <ArrowRight className="h-3 w-3" />
                 </button>
             </div>
         </div>
@@ -962,8 +943,6 @@ function GridView({ tables, orders, closedTickets, onAddTable, onSetStatus, onDe
         { key: "all",            label: "All",      color: "#334155" },
         { key: "Available",      label: "Free",     color: POS.green },
         { key: "Occupied",       label: "Occupied", color: POS.occupied },
-        { key: "Reserved",       label: "Reserved", color: "#d97706" },
-        { key: "Needs Cleaning", label: "Cleaning", color: "#64748b" },
     ]
     const statusCount = (key: "all" | TableStatus) =>
         key === "all" ? tables.length : tables.filter(t => t.status === key).length
@@ -999,7 +978,7 @@ function GridView({ tables, orders, closedTickets, onAddTable, onSetStatus, onDe
             </div>
 
             {/* ── Tables (POS grid) ── */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6 gap-3">
                 {visibleTables.map(table => {
                     const s = posStatus(table.status)
                     const isSel = selected?.id === table.id
@@ -1010,14 +989,14 @@ function GridView({ tables, orders, closedTickets, onAddTable, onSetStatus, onDe
                             tabIndex={0}
                             onClick={() => setSelected(isSel ? null : table)}
                             onKeyDown={e => e.key === "Enter" && setSelected(isSel ? null : table)}
-                            className={"relative cursor-pointer rounded-2xl bg-white p-5 text-left shadow-sm transition-all hover:shadow-md " +
+                            className={"relative cursor-pointer rounded-xl bg-white p-3 text-left shadow-sm transition-all hover:shadow-md " +
                                 (s.highlight ? "border-2" : "border border-slate-200") +
                                 (isSel ? " ring-2 ring-offset-2 ring-[#689f38]" : "")}
                             style={s.highlight ? { borderColor: s.color } : undefined}
                         >
                             <div className="flex items-center justify-between">
-                                <span className="flex items-center gap-2 text-sm font-medium" style={{ color: s.color }}>
-                                    <Armchair className="h-5 w-5" /> {s.label}
+                                <span className="flex items-center gap-1.5 text-xs font-medium" style={{ color: s.color }}>
+                                    <Armchair className="h-3.5 w-3.5" /> {s.label}
                                 </span>
                                 <DropdownMenu>
                                     <DropdownMenuTrigger asChild>
@@ -1038,11 +1017,7 @@ function GridView({ tables, orders, closedTickets, onAddTable, onSetStatus, onDe
                                                 Mark as Occupied
                                             </DropdownMenuItem>
                                         )}
-                                        {table.status !== "Reserved" && (
-                                            <DropdownMenuItem onClick={() => onSetStatus(table.id, "Reserved")}>
-                                                Mark as Reserved
-                                            </DropdownMenuItem>
-                                        )}
+
                                         <DropdownMenuSeparator />
                                         <DropdownMenuItem
                                             className="text-rose-600 focus:text-rose-600"
@@ -1052,18 +1027,18 @@ function GridView({ tables, orders, closedTickets, onAddTable, onSetStatus, onDe
                                     </DropdownMenuContent>
                                 </DropdownMenu>
                             </div>
-                            <p className="mt-3 text-xl font-semibold text-slate-900">{displayName(table)}</p>
-                            <p className="mt-4 flex items-center gap-2 text-sm text-slate-500">
-                                <Users className="h-4 w-4" /> {table.capacity} seats
+                            <p className="mt-2 text-base font-semibold text-slate-900">{displayName(table)}</p>
+                            <p className="mt-2 flex items-center gap-1.5 text-[11px] text-slate-500">
+                                <Users className="h-3 w-3" /> {table.capacity} seats
                             </p>
                             {table.status === "Occupied" && (
-                                <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+                                <div className="mt-2 flex items-center justify-between border-t border-slate-100 pt-2 text-[10px]">
                                     <span className="font-mono font-bold" style={{ color: POS.greenBright }}>
                                         {table.currentBill > 0 ? rs(table.currentBill) : "No order yet"}
                                     </span>
                                     {liveMinutes(table) != null && (
                                         <span className="flex items-center gap-1 font-medium text-slate-400">
-                                            <Clock className="h-3.5 w-3.5" /> {formatMinutes(liveMinutes(table)!)}
+                                            <Clock className="h-3 w-3" /> {formatMinutes(liveMinutes(table)!)}
                                         </span>
                                     )}
                                 </div>
